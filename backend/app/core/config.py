@@ -14,10 +14,10 @@ ALLOWED_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx"}
 MAX_CODE_BYTES = int(os.getenv("CODESTRUCT_MAX_CODE_BYTES", str(512 * 1024)))  # 512 KB
 
 CORS_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "CODESTRUCT_CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173,https://codestruct-eight.vercel.app",
     ).split(",")
     if origin.strip()
 ]
