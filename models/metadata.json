@@ -1,0 +1,124 @@
+{
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-12T17:07:39.054397+00:00",
+  "feature_columns": [
+    "loc",
+    "function_count",
+    "class_count",
+    "avg_cyclomatic_complexity",
+    "max_cyclomatic_complexity",
+    "avg_function_length",
+    "max_function_length",
+    "avg_nesting_depth",
+    "max_nesting_depth",
+    "avg_params_per_function",
+    "import_count",
+    "external_dependency_count",
+    "avg_lcom",
+    "max_lcom",
+    "duplicate_code_ratio"
+  ],
+  "target_mapping": {
+    "0": "Unstructured",
+    "1": "Structured"
+  },
+  "dataset_splits": {
+    "train_size": 140,
+    "validation_size": 30
+  },
+  "primary_model": "random_forest",
+  "selection_criterion": "Highest validation F1-score (tie-broken by accuracy, then recall)",
+  "limitation_note": "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; validation performance on synthetic code does not guarantee generalization to all real-world codebases.",
+  "models": {
+    "decision_tree": {
+      "name": "decision_tree",
+      "display_name": "Decision Tree",
+      "role": "Baseline tree model",
+      "artifact_file": "decision_tree.joblib",
+      "scaled_features": false,
+      "hyperparameters": {
+        "criterion": "entropy",
+        "max_depth": 4,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "random_state": 42
+      },
+      "validation_metrics": {
+        "accuracy": 0.9667,
+        "precision": 1.0,
+        "recall": 0.9333,
+        "f1": 0.9655,
+        "confusion_matrix": [
+          [
+            15,
+            0
+          ],
+          [
+            1,
+            14
+          ]
+        ]
+      }
+    },
+    "random_forest": {
+      "name": "random_forest",
+      "display_name": "Random Forest",
+      "role": "Ensemble candidate",
+      "artifact_file": "random_forest.joblib",
+      "scaled_features": false,
+      "hyperparameters": {
+        "max_depth": 4,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "n_estimators": 100,
+        "random_state": 42
+      },
+      "validation_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            15,
+            0
+          ],
+          [
+            0,
+            15
+          ]
+        ]
+      }
+    },
+    "logistic_regression": {
+      "name": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "role": "Linear baseline model",
+      "artifact_file": "logistic_regression.joblib",
+      "scaled_features": true,
+      "hyperparameters": {
+        "C": 1.0,
+        "max_iter": 1000,
+        "random_state": 42,
+        "solver": "lbfgs"
+      },
+      "validation_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            15,
+            0
+          ],
+          [
+            0,
+            15
+          ]
+        ]
+      }
+    }
+  }
+}
