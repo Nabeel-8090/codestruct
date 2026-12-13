@@ -1,5 +1,5 @@
 export type ModelKey = "random_forest" | "decision_tree" | "logistic_regression";
-export type PageId = "home" | ModelKey | "compare";
+export type PageId = "home" | ModelKey | "compare" | "contact";
 
 export interface PageMeta {
   id: PageId;
@@ -12,14 +12,14 @@ export interface PageMeta {
   preprocessingNote: string;
 }
 
-export const WORKBENCH_PAGES: Array<Exclude<PageId, "home">> = [
+export const WORKBENCH_PAGES: Array<ModelKey | "compare"> = [
   "random_forest",
   "decision_tree",
   "logistic_regression",
   "compare",
 ];
 
-export const PAGE_ORDER: PageId[] = ["home", ...WORKBENCH_PAGES];
+export const PAGE_ORDER: PageId[] = ["home", ...WORKBENCH_PAGES, "contact"];
 
 export const PAGE_META: Record<PageId, PageMeta> = {
   home: {
@@ -77,6 +77,17 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     ctaLabel: "Compare All 3 Models",
     preprocessingNote: "Runs all 3 pipelines in parallel on shared 15 features",
   },
+  contact: {
+    id: "contact",
+    path: "/contact",
+    navLabel: "Contact Us",
+    badge: "Support & Feedback",
+    headline: "Contact Us",
+    description:
+      "Reach out to the CodeStruct team for questions, bug reports, or feedback on structural analysis and IDE hooks.",
+    ctaLabel: "Send Message",
+    preprocessingNote: "Direct support & feedback form",
+  },
 };
 
 export function pathToPage(pathname: string): PageId {
@@ -86,5 +97,6 @@ export function pathToPage(pathname: string): PageId {
   if (normalized === "/decision-tree") return "decision_tree";
   if (normalized === "/logistic-regression") return "logistic_regression";
   if (normalized === "/compare") return "compare";
+  if (normalized === "/contact") return "contact";
   return "home";
 }

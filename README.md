@@ -83,3 +83,36 @@ Open `http://localhost:5173` in your browser (Vite proxies `/api/*` to `http://1
 pytest backend/tests/test_api.py -v
 cd frontend && npm run build
 ```
+
+## Antigravity IDE Hook Integration
+
+CodeStruct includes a `PostToolUse` lifecycle hook (`.agents/hooks.json` + `.agents/hooks/codestruct_check.py`) so agentic IDEs like Antigravity automatically check every `.js`, `.jsx`, `.ts`, and `.tsx` file written or edited during "vibe coding".
+
+### How It Works
+
+1. Whenever Antigravity runs `write_file` or `edit_file`, `.agents/hooks.json` triggers `python hooks/codestruct_check.py`.
+2. The script filters for `.js`, `.jsx`, `.ts`, and `.tsx` files (≤ 512 KB) and sends the file contents to `POST /api/analyze` (using the backend's primary `random_forest` model by default).
+3. If the file is classified as `Unstructured`, the hook injects a `[CodeStruct Restructure Alert]` with the probability and top structural indicators straight into the agent's tool result so it can warn you or refactor before adding more code.
+4. For non-JS/TS files, failed tool calls, or when the backend is offline, the hook **fails open** (`{}` with exit code `0`) so your workflow is never blocked.
+
+### Attaching the Hook in Antigravity
+
+1. **Start the CodeStruct backend** (default endpoint `http://127.0.0.1:8000/api/analyze`):
+
+   ```bash
+   python -m uvicorn backend.app.main:app --port 8000
+   ```
+
+2. **Attach to a project workspace:** Copy `.agents/hooks.json` and `.agents/hooks/codestruct_check.py` into `<your-project>/.agents/`:
+
+   ```text
+   <your-project>/
+   └── .agents/
+       ├── hooks.json
+       └── hooks/
+           └── codestruct_check.py
+   ```
+
+   *(Optional — Global setup)* To enable the hook across all Antigravity workspaces on your machine, place `hooks.json` and `hooks/codestruct_check.py` inside `~/.gemini/config/`.
+
+3. **Custom backend URL (optional):** Set the `CODESTRUCT_API_URL` environment variable if your CodeStruct API runs on a different host or port (defaults to `http://127.0.0.1:8000/api/analyze`).

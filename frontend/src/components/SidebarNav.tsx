@@ -51,6 +51,13 @@ function NavIcon({ pageId }: { pageId: PageId }) {
           <rect x="16" y="12" width="5" height="8" rx="1.5" />
         </svg>
       );
+    case "contact":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 6 9-6" />
+        </svg>
+      );
   }
 }
 
