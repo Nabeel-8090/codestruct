@@ -16,3 +16,6 @@ frontend/dist/
 Thumbs.db
 *.tmp
 *.log
+
+# Local raw training corpus (keep local, exclude from git)
+feature_extraction/code_samples/
