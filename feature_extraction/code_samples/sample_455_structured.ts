@@ -1,0 +1,84 @@
+export type IdentityStatus = "valid" | "mfa_pending" | "locked" | "revoked";
+export type IdentityTier = "member" | "admin" | "owner";
+
+export interface IdentityRecord {
+  id: string;
+  label: string;
+  riskScore: number;
+  attempts: number;
+  region: string;
+  tier: IdentityTier;
+  status: IdentityStatus;
+  active: boolean;
+  priority?: number;
+}
+
+export interface IdentitySummary {
+  count: number;
+  activeCount: number;
+  grossTotal: number;
+  adjustedTotal: number;
+  warnings: string[];
+}
+const TIER_MULTIPLIERS: Record<string, number> = {
+  member: 1.0,
+  admin: 0.92,
+  owner: 0.85,
+};
+
+const REGION_SURCHARGE: Record<string, number> = {
+  web: 0.04,
+  ios: 0.08,
+  android: 0.06,
+  cli: 0.05,
+};
+
+export function roundMetric(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function isValidIdentity(session: IdentityRecord): boolean {
+  if (!session || !session.id) {
+    return false;
+  }
+  return session.riskScore >= 0 && session.attempts > 0;
+}
+
+export function computeBaseValue(session: IdentityRecord): number {
+  if (!isValidIdentity(session)) {
+    return 0;
+  }
+  return roundMetric(session.riskScore * session.attempts);
+}
+
+export function resolveTierMultiplier(tier: IdentityTier | string): number {
+  return TIER_MULTIPLIERS[tier] ?? 1.0;
+}
+
+export function resolveRegionRate(region: string): number {
+  return REGION_SURCHARGE[region] ?? 0.05;
+}
+
+export function summarizeIdentitys(sessions: readonly IdentityRecord[], options: { regionFactor?: boolean; tier?: string } = {}): IdentitySummary {
+  const validRows = sessions.filter((entry) => isValidIdentity(entry));
+  const activeRows = validRows.filter((entry) => entry.active && entry.status !== "revoked");
+  const grossTotal = roundMetric(
+    activeRows.reduce((sum, entry) => sum + computeBaseValue(entry), 0)
+  );
+  const adjustedTotal = roundMetric(
+    activeRows.reduce((sum, entry) => {
+      const base = computeBaseValue(entry);
+      const mult = resolveTierMultiplier(options.tier ?? entry.tier);
+      const rate = options.regionFactor === false ? 0 : resolveRegionRate(entry.region);
+      return sum + base * mult * (1 + rate);
+    }, 0)
+  );
+
+  return {
+    count: validRows.length,
+    activeCount: activeRows.length,
+    grossTotal,
+    adjustedTotal,
+    warnings: sessions.length === 0 ? ["No records provided"] : [],
+  };
+}

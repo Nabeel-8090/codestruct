@@ -1,0 +1,106 @@
+import React, { useMemo, useState } from "react";
+import * as datefnsLib from "date-fns";
+
+function formatAmount(val) {
+  return Number.isFinite(val) ? val.toFixed(2) : "0.00";
+}
+
+function computeRecordTotal(record) {
+  if (!record || record.fuelLiters < 0 || record.tripMiles <= 0) {
+    return 0;
+  }
+  return record.fuelLiters * record.tripMiles;
+}
+
+function SummaryHeader({ totalCount, totalValue }) {
+  return (
+    <header className="summary-header">
+      <h2>Fleet Overview</h2>
+      <div className="summary-stats">
+        <span>Records: {totalCount}</span>
+        <span>Total: {formatAmount(totalValue)}</span>
+      </div>
+    </header>
+  );
+}
+
+function FilterToolbar({
+  query,
+  statusFilter,
+  onQueryChange,
+  onStatusChange,
+}) {
+  return (
+    <div className="filter-toolbar">
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => onQueryChange(e.target.value)}
+        placeholder="Filter fleets..."
+      />
+      <select value={statusFilter} onChange={(e) => onStatusChange(e.target.value)}>
+        <option value="all">All</option>
+        <option value="idle">idle</option>
+        <option value="en_route">en_route</option>
+        <option value="maintenance">maintenance</option>
+        <option value="offline">offline</option>
+      </select>
+    </div>
+  );
+}
+
+function RecordRow({ record, onToggle }) {
+  return (
+    <li className="record-row">
+      <span>{record.label} ({record.region})</span>
+      <span>{record.status}</span>
+      <strong>{formatAmount(computeRecordTotal(record))}</strong>
+      <button type="button" onClick={() => onToggle(record.id)}>
+        {record.active ? "Disable" : "Enable"}
+      </button>
+    </li>
+  );
+}
+
+export function FleetWorkspace({ initialRecords = [], defaultRegion = "zone_a" }) {
+  const [records, setRecords] = useState(initialRecords);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return records.filter((r) => {
+      const matchesQuery = !q || r.label.toLowerCase().includes(q);
+      const matchesStatus = statusFilter === "all" || r.status === statusFilter;
+      return matchesQuery && matchesStatus;
+    });
+  }, [records, query, statusFilter]);
+
+  const totalValue = useMemo(
+    () => filtered.reduce((sum, r) => sum + computeRecordTotal(r), 0),
+    [filtered]
+  );
+
+  const handleToggle = (id) => {
+    setRecords((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, active: !item.active } : item))
+    );
+  };
+
+  return (
+    <section className="workspace-panel" data-region={defaultRegion}>
+      <SummaryHeader totalCount={filtered.length} totalValue={totalValue} />
+      <FilterToolbar
+        query={query}
+        statusFilter={statusFilter}
+        onQueryChange={setQuery}
+        onStatusChange={setStatusFilter}
+      />
+      <ul>
+        {filtered.map((item) => (
+          <RecordRow key={item.id} record={item} onToggle={handleToggle} />
+        ))}
+      </ul>
+    </section>
+  );
+}

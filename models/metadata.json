@@ -1,6 +1,6 @@
 {
   "model_version": "1.0.0",
-  "trained_at_utc": "2026-12-12T17:07:39.054397+00:00",
+  "trained_at_utc": "2026-12-13T16:09:24.841575+00:00",
   "feature_columns": [
     "loc",
     "function_count",
@@ -23,10 +23,10 @@
     "1": "Structured"
   },
   "dataset_splits": {
-    "train_size": 140,
-    "validation_size": 30
+    "train_size": 979,
+    "validation_size": 210
   },
-  "primary_model": "random_forest",
+  "primary_model": "logistic_regression",
   "selection_criterion": "Highest validation F1-score (tie-broken by accuracy, then recall)",
   "limitation_note": "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; validation performance on synthetic code does not guarantee generalization to all real-world codebases.",
   "models": {
@@ -37,25 +37,25 @@
       "artifact_file": "decision_tree.joblib",
       "scaled_features": false,
       "hyperparameters": {
-        "criterion": "entropy",
+        "criterion": "gini",
         "max_depth": 4,
         "min_samples_leaf": 1,
         "min_samples_split": 2,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 0.9667,
+        "accuracy": 0.9905,
         "precision": 1.0,
-        "recall": 0.9333,
-        "f1": 0.9655,
+        "recall": 0.981,
+        "f1": 0.9904,
         "confusion_matrix": [
           [
-            15,
+            105,
             0
           ],
           [
-            1,
-            14
+            2,
+            103
           ]
         ]
       }
@@ -75,18 +75,18 @@
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 1.0,
+        "accuracy": 0.9905,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.981,
+        "f1": 0.9904,
         "confusion_matrix": [
           [
-            15,
+            105,
             0
           ],
           [
-            0,
-            15
+            2,
+            103
           ]
         ]
       }
@@ -98,7 +98,7 @@
       "artifact_file": "logistic_regression.joblib",
       "scaled_features": true,
       "hyperparameters": {
-        "C": 1.0,
+        "C": 0.1,
         "max_iter": 1000,
         "random_state": 42,
         "solver": "lbfgs"
@@ -110,12 +110,12 @@
         "f1": 1.0,
         "confusion_matrix": [
           [
-            15,
+            105,
             0
           ],
           [
             0,
-            15
+            105
           ]
         ]
       }

@@ -1,0 +1,113 @@
+import axios from "axios";
+import { v4 as createId } from "uuid";
+
+export type DocumentStatus = "uploading" | "verified" | "shared" | "expired";
+export type DocumentTier = "private" | "team" | "public";
+
+export interface DocumentRecord {
+  id: string;
+  label: string;
+  byteSize: number;
+  chunks: number;
+  region: string;
+  tier: DocumentTier;
+  status: DocumentStatus;
+  active: boolean;
+  priority?: number;
+}
+
+export interface DocumentSummary {
+  count: number;
+  activeCount: number;
+  grossTotal: number;
+  adjustedTotal: number;
+  warnings: string[];
+}
+const TIER_MULTIPLIERS: Record<string, number> = {
+  private: 1.0,
+  team: 0.92,
+  public: 0.85,
+};
+
+const REGION_SURCHARGE: Record<string, number> = {
+  s3_us: 0.04,
+  s3_eu: 0.08,
+  gcs_us: 0.06,
+  gcs_ap: 0.05,
+};
+
+export function roundMetric(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function isValidDocument(revision: DocumentRecord): boolean {
+  if (!revision || !revision.id) {
+    return false;
+  }
+  return revision.byteSize >= 0 && revision.chunks > 0;
+}
+
+export function computeBaseValue(revision: DocumentRecord): number {
+  if (!isValidDocument(revision)) {
+    return 0;
+  }
+  return roundMetric(revision.byteSize * revision.chunks);
+}
+
+export function resolveTierMultiplier(tier: DocumentTier | string): number {
+  return TIER_MULTIPLIERS[tier] ?? 1.0;
+}
+
+export function resolveRegionRate(region: string): number {
+  return REGION_SURCHARGE[region] ?? 0.05;
+}
+
+export function filterActiveDocuments(revisions: readonly DocumentRecord[]): DocumentRecord[] {
+  return revisions.filter((entry) => entry.active && entry.status !== "expired");
+}
+
+export function collectDocumentWarnings(revisions: readonly DocumentRecord[]): string[] {
+  const warnings: string[] = [];
+  for (const entry of revisions) {
+    if (!isValidDocument(entry)) {
+      warnings.push(`Invalid record ${entry?.id ?? "unknown"}`);
+    } else if (entry.chunks > 1000) {
+      warnings.push(`High volume detected on ${entry.id}`);
+    }
+  }
+  return warnings;
+}
+
+export function computeAdjustedEntry(revision: DocumentRecord): number {
+  const base = computeBaseValue(revision);
+  if (base <= 0) {
+    return 0;
+  }
+  const discounted = base * resolveTierMultiplier(revision.tier);
+  const surcharge = discounted * resolveRegionRate(revision.region);
+  return roundMetric(discounted + surcharge);
+}
+
+export function summarizeDocuments(revisions: readonly DocumentRecord[], options: { regionFactor?: boolean; tier?: string } = {}): DocumentSummary {
+  const validRows = revisions.filter((entry) => isValidDocument(entry));
+  const activeRows = validRows.filter((entry) => entry.active && entry.status !== "expired");
+  const grossTotal = roundMetric(
+    activeRows.reduce((sum, entry) => sum + computeBaseValue(entry), 0)
+  );
+  const adjustedTotal = roundMetric(
+    activeRows.reduce((sum, entry) => {
+      const base = computeBaseValue(entry);
+      const mult = resolveTierMultiplier(options.tier ?? entry.tier);
+      const rate = options.regionFactor === false ? 0 : resolveRegionRate(entry.region);
+      return sum + base * mult * (1 + rate);
+    }, 0)
+  );
+
+  return {
+    count: validRows.length,
+    activeCount: activeRows.length,
+    grossTotal,
+    adjustedTotal,
+    warnings: revisions.length === 0 ? ["No records provided"] : [],
+  };
+}

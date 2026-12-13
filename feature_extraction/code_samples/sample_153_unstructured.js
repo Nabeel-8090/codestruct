@@ -1,0 +1,98 @@
+import axios from "axios";
+import { v4 as createId } from "uuid";
+
+export function processEverythingDocument(revisions, tier, region, applySurcharge, discountCode, minThreshold, maxCap, includeInactive, overrideRate, auditTag) {
+  var gross = 0;
+  var adjusted = 0;
+  var validCount = 0;
+  var pendingCount = 0;
+  var packedCount = 0;
+  var shippedCount = 0;
+  var warnings = [];
+  if (!revisions || !Array.isArray(revisions) || revisions.length === 0) {
+    return { count: 0, grossTotal: 0, adjustedTotal: 0, warnings: ["Empty input"] };
+  } else {
+    for (var i = 0; i < revisions.length; i++) {
+      var row = revisions[i];
+      if (row) {
+        if (row.active || includeInactive) {
+          if (row.byteSize >= 0 && row.chunks > 0) {
+            if (row.status !== "expired") {
+              var line = row.byteSize * row.chunks;
+              if (tier === "public") {
+                if (line > minThreshold) {
+                  adjusted = adjusted + line * 0.82;
+                } else {
+                  if (discountCode === "VIP20") {
+                    adjusted = adjusted + line * 0.8;
+                  } else {
+                    adjusted = adjusted + line * 0.9;
+                  }
+                }
+              } else if (tier === "team") {
+                if (row.priority && row.priority > 2) {
+                  adjusted = adjusted + line * 0.88;
+                } else {
+                  adjusted = adjusted + line * 0.94;
+                }
+              } else {
+                if (discountCode === "SAVE10" && line > 50) {
+                  adjusted = adjusted + line * 0.9;
+                } else {
+                  adjusted = adjusted + line;
+                }
+              }
+              if (applySurcharge) {
+                if (region === "s3_us") {
+                  adjusted = adjusted * 1.04;
+                } else if (region === "s3_eu") {
+                  adjusted = adjusted * 1.08;
+                } else if (region === "gcs_us") {
+                  adjusted = adjusted * 1.06;
+                } else {
+                  adjusted = adjusted * (overrideRate > 0 ? 1 + overrideRate : 1.05);
+                }
+              }
+              gross = gross + line;
+              validCount = validCount + 1;
+            } else {
+              warnings.push("Skipped archived " + row.id);
+            }
+          } else {
+            warnings.push("Invalid numbers for " + row.id);
+          }
+        } else {
+          warnings.push("Inactive item " + row.id);
+        }
+      }
+    }
+  }
+    if (gross < 0) {
+      gross = 0;
+    }
+    if (adjusted < 0) {
+      adjusted = 0;
+    }
+    if (warnings.length > 50) {
+      warnings.push("Too many warnings");
+    }
+    if (gross < 0) {
+      gross = 0;
+    }
+    if (adjusted < 0) {
+      adjusted = 0;
+    }
+    if (warnings.length > 50) {
+      warnings.push("Too many warnings");
+    }
+
+  return {
+    count: validCount,
+    grossTotal: Math.round(gross * 100) / 100,
+    adjustedTotal: Math.round(adjusted * 100) / 100,
+    pendingCount,
+    packedCount,
+    shippedCount,
+    warnings,
+  };
+}

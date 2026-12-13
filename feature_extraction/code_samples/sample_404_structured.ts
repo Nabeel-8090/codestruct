@@ -1,0 +1,84 @@
+export type BookingStatus = "requested" | "confirmed" | "checked_in" | "cancelled";
+export type BookingTier = "basic" | "flex" | "premium";
+
+export interface BookingRecord {
+  id: string;
+  label: string;
+  nightlyRate: number;
+  nights: number;
+  region: string;
+  tier: BookingTier;
+  status: BookingStatus;
+  active: boolean;
+  priority?: number;
+}
+
+export interface BookingSummary {
+  count: number;
+  activeCount: number;
+  grossTotal: number;
+  adjustedTotal: number;
+  warnings: string[];
+}
+const TIER_MULTIPLIERS: Record<string, number> = {
+  basic: 1.0,
+  flex: 0.92,
+  premium: 0.85,
+};
+
+const REGION_SURCHARGE: Record<string, number> = {
+  city: 0.04,
+  resort: 0.08,
+  airport: 0.06,
+  suburb: 0.05,
+};
+
+export function roundMetric(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function isValidBooking(reservation: BookingRecord): boolean {
+  if (!reservation || !reservation.id) {
+    return false;
+  }
+  return reservation.nightlyRate >= 0 && reservation.nights > 0;
+}
+
+export function computeBaseValue(reservation: BookingRecord): number {
+  if (!isValidBooking(reservation)) {
+    return 0;
+  }
+  return roundMetric(reservation.nightlyRate * reservation.nights);
+}
+
+export function resolveTierMultiplier(tier: BookingTier | string): number {
+  return TIER_MULTIPLIERS[tier] ?? 1.0;
+}
+
+export function resolveRegionRate(region: string): number {
+  return REGION_SURCHARGE[region] ?? 0.05;
+}
+
+export function summarizeBookings(reservations: readonly BookingRecord[], options: { regionFactor?: boolean; tier?: string } = {}): BookingSummary {
+  const validRows = reservations.filter((entry) => isValidBooking(entry));
+  const activeRows = validRows.filter((entry) => entry.active && entry.status !== "cancelled");
+  const grossTotal = roundMetric(
+    activeRows.reduce((sum, entry) => sum + computeBaseValue(entry), 0)
+  );
+  const adjustedTotal = roundMetric(
+    activeRows.reduce((sum, entry) => {
+      const base = computeBaseValue(entry);
+      const mult = resolveTierMultiplier(options.tier ?? entry.tier);
+      const rate = options.regionFactor === false ? 0 : resolveRegionRate(entry.region);
+      return sum + base * mult * (1 + rate);
+    }, 0)
+  );
+
+  return {
+    count: validRows.length,
+    activeCount: activeRows.length,
+    grossTotal,
+    adjustedTotal,
+    warnings: reservations.length === 0 ? ["No records provided"] : [],
+  };
+}
