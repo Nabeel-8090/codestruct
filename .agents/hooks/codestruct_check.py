@@ -11,8 +11,8 @@ from pathlib import Path
 
 SUPPORTED_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx"}
 MAX_FILE_BYTES = 512 * 1024
-DEFAULT_API_URL = "http://127.0.0.1:8000/api/analyze"
-REQUEST_TIMEOUT_SECONDS = 5
+DEFAULT_API_URL = "https://codestruct-np2e.onrender.com/api/analyze"
+REQUEST_TIMEOUT_SECONDS = 15
 PATH_ARG_KEYS = ("Path", "path", "file_path", "TargetFile")
 
 
