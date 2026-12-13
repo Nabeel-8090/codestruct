@@ -43,8 +43,8 @@ def create_splits() -> dict[str, int]:
         raise ValueError(f"Dataset is missing expected columns: {missing}")
 
     df = df[expected_cols].copy()
-    if len(df) != 200:
-        raise ValueError(f"Expected 200 records in dataset, found {len(df)}.")
+    if len(df) < 10:
+        raise ValueError(f"Expected at least 10 records in dataset to split, found {len(df)}.")
     if df[TARGET].isna().any():
         raise ValueError("Dataset contains missing target labels.")
 
@@ -52,13 +52,13 @@ def create_splits() -> dict[str, int]:
 
     train_df, temp_df = train_test_split(
         df,
-        train_size=140,
+        train_size=0.70,
         stratify=df[TARGET],
         random_state=RANDOM_STATE,
     )
     val_df, test_df = train_test_split(
         temp_df,
-        test_size=30,
+        test_size=0.50,
         stratify=temp_df[TARGET],
         random_state=RANDOM_STATE,
     )
