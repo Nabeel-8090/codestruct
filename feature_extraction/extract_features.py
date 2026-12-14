@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Extract code metrics from JS / TS / JSX / TSX files and save to features.xlsx / features.csv
+Extract code metrics from JS / TS / JSX / TSX files and save to features.csv
 
 Usage:
     python extract_features.py
-    python extract_features.py -i code_samples -l labels.csv -o features.xlsx
+    python extract_features.py -i code_samples -l labels.csv -o features.csv
 
 Automatic behaviour
-    * features.csv / features.xlsx / labels.csv are created if they do not exist.
+    * features.csv / labels.csv are created if they do not exist.
     * If they exist, only NEW files from code_samples/ are analysed and appended.
     * New sample_ids are added to labels.csv with an empty label -> fill in 1 or 0 yourself.
     * The target column (is_structured, last column) is refreshed from labels.csv on every run.
@@ -333,7 +333,7 @@ def analyze_file(path: Path):
 def main():
     ap = argparse.ArgumentParser(description="Extract code features from JS/TS/JSX/TSX files")
     ap.add_argument("-i", "--input", default="code_samples", help="folder with code files")
-    ap.add_argument("-o", "--output", default="features.csv", help="output name (both .csv and .xlsx are saved)")
+    ap.add_argument("-o", "--output", default="features.csv", help="output CSV path")
     ap.add_argument("-l", "--labels", default="labels.csv", help="labels file (sample_id,is_structured)")
     ap.add_argument("--rebuild", action="store_true", help="ignore existing features and re-analyse every file")
     args = ap.parse_args()
@@ -344,7 +344,6 @@ def main():
     files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in ALLOWED_EXT)
 
     features_csv = Path(args.output).with_suffix(".csv")
-    features_xlsx = Path(args.output).with_suffix(".xlsx")
     labels_path = Path(args.labels)
 
     # ---- existing features (append mode)
@@ -392,11 +391,7 @@ def main():
 
     # ---- save
     df.to_csv(features_csv, index=False)
-    try:
-        df.to_excel(features_xlsx, index=False)
-    except PermissionError:
-        print(f"[WARN] could not write {features_xlsx} (is it open in Excel?). CSV was saved.")
-    print(f"\nSaved {len(df)} rows ({len(rows)} new) -> {features_csv} and {features_xlsx}")
+    print(f"\nSaved {len(df)} rows ({len(rows)} new) -> {features_csv}")
 
 
 if __name__ == "__main__":
