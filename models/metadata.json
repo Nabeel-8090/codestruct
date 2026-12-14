@@ -1,6 +1,6 @@
 {
   "model_version": "1.0.0",
-  "trained_at_utc": "2026-12-14T14:22:03.692755+00:00",
+  "trained_at_utc": "2026-12-14T14:42:53.640940+00:00",
   "feature_columns": [
     "loc",
     "function_count",
@@ -23,10 +23,10 @@
     "1": "Structured"
   },
   "dataset_splits": {
-    "train_size": 1050,
-    "validation_size": 225
+    "train_size": 70,
+    "validation_size": 15
   },
-  "primary_model": "random_forest",
+  "primary_model": "decision_tree",
   "selection_criterion": "Highest validation F1-score (tie-broken by accuracy, then recall)",
   "limitation_note": "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; validation performance on synthetic code does not guarantee generalization to all real-world codebases.",
   "models": {
@@ -38,24 +38,24 @@
       "scaled_features": false,
       "hyperparameters": {
         "criterion": "gini",
-        "max_depth": null,
-        "min_samples_leaf": 2,
+        "max_depth": 4,
+        "min_samples_leaf": 1,
         "min_samples_split": 2,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 0.9422,
-        "precision": 0.9545,
-        "recall": 0.9292,
-        "f1": 0.9417,
+        "accuracy": 0.8667,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
         "confusion_matrix": [
           [
-            107,
-            5
+            5,
+            2
           ],
           [
-            8,
-            105
+            0,
+            8
           ]
         ]
       }
@@ -67,26 +67,26 @@
       "artifact_file": "random_forest.joblib",
       "scaled_features": false,
       "hyperparameters": {
-        "max_depth": 8,
+        "max_depth": 6,
         "max_features": "sqrt",
-        "min_samples_leaf": 2,
+        "min_samples_leaf": 1,
         "min_samples_split": 2,
         "n_estimators": 100,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 0.9689,
-        "precision": 0.9732,
-        "recall": 0.9646,
-        "f1": 0.9689,
+        "accuracy": 0.8667,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
         "confusion_matrix": [
           [
-            109,
-            3
+            6,
+            1
           ],
           [
-            4,
-            109
+            1,
+            7
           ]
         ]
       }
@@ -104,18 +104,18 @@
         "solver": "lbfgs"
       },
       "validation_metrics": {
-        "accuracy": 0.9378,
-        "precision": 0.9304,
-        "recall": 0.9469,
-        "f1": 0.9386,
+        "accuracy": 0.8,
+        "precision": 0.7778,
+        "recall": 0.875,
+        "f1": 0.8235,
         "confusion_matrix": [
           [
-            104,
-            8
+            5,
+            2
           ],
           [
-            6,
-            107
+            1,
+            7
           ]
         ]
       }
