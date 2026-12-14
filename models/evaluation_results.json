@@ -1,72 +1,72 @@
 {
   "model_version": "1.0.0",
-  "primary_model": "logistic_regression",
+  "primary_model": "decision_tree",
   "validation_comparison": {
     "decision_tree": {
-      "accuracy": 0.9785,
-      "precision": 0.9787,
-      "recall": 0.9787,
-      "f1": 0.9787,
+      "accuracy": 0.9067,
+      "precision": 1.0,
+      "recall": 0.8158,
+      "f1": 0.8986,
       "confusion_matrix": [
         [
-          45,
-          1
+          37,
+          0
         ],
         [
-          1,
-          46
+          7,
+          31
         ]
       ]
     },
     "random_forest": {
-      "accuracy": 0.9892,
-      "precision": 1.0,
-      "recall": 0.9787,
-      "f1": 0.9892,
+      "accuracy": 0.8667,
+      "precision": 0.8889,
+      "recall": 0.8421,
+      "f1": 0.8649,
       "confusion_matrix": [
         [
-          46,
-          0
+          33,
+          4
         ],
         [
-          1,
-          46
+          6,
+          32
         ]
       ]
     },
     "logistic_regression": {
-      "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "accuracy": 0.84,
+      "precision": 0.825,
+      "recall": 0.8684,
+      "f1": 0.8462,
       "confusion_matrix": [
         [
-          46,
-          0
+          30,
+          7
         ],
         [
-          0,
-          47
+          5,
+          33
         ]
       ]
     }
   },
   "test_evaluation": {
-    "model": "logistic_regression",
-    "split_size": 93,
+    "model": "decision_tree",
+    "split_size": 75,
     "metrics": {
-      "accuracy": 0.9785,
-      "precision": 0.9783,
-      "recall": 0.9783,
-      "f1": 0.9783,
+      "accuracy": 0.8267,
+      "precision": 0.9286,
+      "recall": 0.7027,
+      "f1": 0.8,
       "confusion_matrix": [
         [
-          46,
-          1
+          36,
+          2
         ],
         [
-          1,
-          45
+          11,
+          26
         ]
       ]
     }

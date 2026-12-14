@@ -13,7 +13,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
-from sklearn.model_selection import ParameterGrid, StratifiedKFold, cross_val_score
+from sklearn.model_selection import ParameterGrid
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
@@ -96,8 +96,7 @@ def _tune_model(
     best_pipeline: Pipeline | None = None
     best_params: dict[str, Any] = {}
     best_metrics: dict[str, Any] = {}
-    best_cv_f1: float = -1.0
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    best_score: tuple[float, float, float] = (-1.0, -1.0, -1.0)
 
     for params in ParameterGrid(spec["param_grid"]):
         pipeline = Pipeline(
@@ -106,23 +105,18 @@ def _tune_model(
                 ("classifier", spec["estimator_cls"](**params)),
             ]
         )
-        cv_f1 = float(cross_val_score(pipeline, X_train, y_train, cv=cv, scoring="f1", n_jobs=-1).mean())
-        if cv_f1 > best_cv_f1:
-            best_cv_f1 = cv_f1
+        pipeline.fit(X_train, y_train)
+        val_preds = pipeline.predict(X_val)
+        metrics = compute_metrics(y_val, val_preds)
+        score = (metrics["f1"], metrics["accuracy"], metrics["recall"])
+        if score > best_score:
+            best_score = score
+            best_pipeline = pipeline
             best_params = dict(params)
+            best_metrics = metrics
 
-    if not best_params:
+    if best_pipeline is None:
         raise RuntimeError(f"Failed to tune model '{model_key}'.")
-
-    best_pipeline = Pipeline(
-        steps=[
-            ("preprocess", build_preprocessor(scale_features=spec["scale_features"])),
-            ("classifier", spec["estimator_cls"](**best_params)),
-        ]
-    )
-    best_pipeline.fit(X_train, y_train)
-    val_preds = best_pipeline.predict(X_val)
-    best_metrics = compute_metrics(y_val, val_preds)
     return best_pipeline, best_params, best_metrics
 
 
