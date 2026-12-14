@@ -1,72 +1,72 @@
 {
   "model_version": "1.0.0",
-  "primary_model": "random_forest",
+  "primary_model": "decision_tree",
   "validation_comparison": {
     "decision_tree": {
-      "accuracy": 0.8619,
-      "precision": 0.8362,
-      "recall": 0.9065,
-      "f1": 0.87,
+      "accuracy": 0.92,
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333,
       "confusion_matrix": [
         [
-          84,
-          19
+          27,
+          6
         ],
         [
-          10,
-          97
+          0,
+          42
         ]
       ]
     },
     "random_forest": {
-      "accuracy": 0.8905,
-      "precision": 0.9118,
-      "recall": 0.8692,
-      "f1": 0.89,
+      "accuracy": 0.9067,
+      "precision": 0.8723,
+      "recall": 0.9762,
+      "f1": 0.9213,
       "confusion_matrix": [
         [
-          94,
-          9
+          27,
+          6
         ],
         [
-          14,
-          93
+          1,
+          41
         ]
       ]
     },
     "logistic_regression": {
-      "accuracy": 0.8524,
-      "precision": 0.8725,
-      "recall": 0.8318,
-      "f1": 0.8517,
+      "accuracy": 0.9067,
+      "precision": 0.8723,
+      "recall": 0.9762,
+      "f1": 0.9213,
       "confusion_matrix": [
         [
-          90,
-          13
+          27,
+          6
         ],
         [
-          18,
-          89
+          1,
+          41
         ]
       ]
     }
   },
   "test_evaluation": {
-    "model": "random_forest",
-    "split_size": 210,
+    "model": "decision_tree",
+    "split_size": 75,
     "metrics": {
-      "accuracy": 0.9571,
-      "precision": 0.9623,
-      "recall": 0.9533,
-      "f1": 0.9577,
+      "accuracy": 0.9467,
+      "precision": 0.9111,
+      "recall": 1.0,
+      "f1": 0.9535,
       "confusion_matrix": [
         [
-          99,
+          30,
           4
         ],
         [
-          5,
-          102
+          0,
+          41
         ]
       ]
     }

@@ -48,28 +48,21 @@ def test_models_endpoint(client: TestClient) -> None:
     assert all(m["available"] for m in body["models"])
 
 
-@pytest.mark.parametrize(
-    "sample_filename",
-    [
-        "sample_001_structured.js",
-        "sample_026_structured.jsx",
-        "sample_051_structured.ts",
-        "sample_076_structured.tsx",
-    ],
-)
-def test_upload_supported_extensions(client: TestClient, sample_filename: str) -> None:
-    sample_path = SAMPLES_DIR / sample_filename
-    assert sample_path.exists()
+@pytest.mark.parametrize("ext", [".js", ".jsx", ".ts", ".tsx"])
+def test_upload_supported_extensions(client: TestClient, ext: str) -> None:
+    matches = sorted(SAMPLES_DIR.glob(f"*{ext}"))
+    assert matches, f"No sample file found for extension {ext}"
+    sample_path = matches[0]
     with sample_path.open("rb") as fh:
         res = client.post(
             "/api/analyze",
-            files={"file": (sample_filename, fh, "text/plain")},
+            files={"file": (sample_path.name, fh, "text/plain")},
             data={"model": "random_forest"},
         )
     assert res.status_code == 200
     body = res.json()
     assert body["success"] is True
-    assert body["filename"] == sample_filename
+    assert body["filename"] == sample_path.name
     assert body["prediction"] in (0, 1)
     assert body["classification"] in ("Structured", "Unstructured")
     assert list(body["features"].keys()) == FEATURE_COLUMNS
