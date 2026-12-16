@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { CodeInputPanel, type InputMode } from "./components/CodeInputPanel";
 import { CompareResults } from "./components/CompareResults";
-import { ContactUsPage } from "./components/ContactUsPage";
 import { Header } from "./components/Header";
 import { HomePage } from "./components/HomePage";
 import { MetricsGrid } from "./components/MetricsGrid";
@@ -110,7 +109,7 @@ export function App() {
   };
 
   const handleAnalyze = async () => {
-    if (loading || activePage === "home" || activePage === "contact") return;
+    if (loading || activePage === "home") return;
     setError(null);
 
     if (mode === "upload") {
@@ -172,11 +171,11 @@ export function App() {
   };
 
   const activeResult =
-    activePage === "home" || activePage === "compare" || activePage === "contact"
+    activePage === "home" || activePage === "compare"
       ? null
       : resultsByModel[activePage] ?? null;
   const activeModelInfo =
-    activePage === "home" || activePage === "compare" || activePage === "contact"
+    activePage === "home" || activePage === "compare"
       ? null
       : models.find((m) => m.name === activePage) ?? null;
 
@@ -199,8 +198,6 @@ export function App() {
             onQuickLaunch={handleQuickLaunch}
             onNavigate={navigateTo}
           />
-        ) : activePage === "contact" ? (
-          <ContactUsPage />
         ) : (
           <div className="workbench-shell">
             <Header
