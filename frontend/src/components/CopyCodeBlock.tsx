@@ -24,7 +24,7 @@ function writeTextFallback(text: string): boolean {
   }
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
+export async function copyTextToClipboard(text: string): Promise<boolean> {
   if (!navigator.clipboard?.writeText) {
     return writeTextFallback(text);
   }
