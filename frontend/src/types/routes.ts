@@ -1,5 +1,5 @@
 export type ModelKey = "random_forest" | "decision_tree" | "logistic_regression";
-export type PageId = "home" | ModelKey | "compare";
+export type PageId = "home" | ModelKey | "compare" | "ide_connect";
 
 export interface PageMeta {
   id: PageId;
@@ -19,7 +19,7 @@ export const WORKBENCH_PAGES: Array<ModelKey | "compare"> = [
   "compare",
 ];
 
-export const PAGE_ORDER: PageId[] = ["home", ...WORKBENCH_PAGES];
+export const PAGE_ORDER: PageId[] = ["home", ...WORKBENCH_PAGES, "ide_connect"];
 
 export const PAGE_META: Record<PageId, PageMeta> = {
   home: {
@@ -77,6 +77,17 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     ctaLabel: "Compare All 3 Models",
     preprocessingNote: "Runs all 3 pipelines in parallel on shared 15 features",
   },
+  ide_connect: {
+    id: "ide_connect",
+    path: "/connect-ide",
+    navLabel: "Connect IDE",
+    badge: "Main Feature · IDE Hook",
+    headline: "Connect to your IDE.",
+    description:
+      "Run CodeStruct automatically on every JS/TS edit inside Antigravity, Claude Code, or Codex.",
+    ctaLabel: "Open IDE Setup",
+    preprocessingNote: "Zero-dependency Python 3 PostToolUse hook",
+  },
 };
 
 export function pathToPage(pathname: string): PageId {
@@ -86,5 +97,12 @@ export function pathToPage(pathname: string): PageId {
   if (normalized === "/decision-tree") return "decision_tree";
   if (normalized === "/logistic-regression") return "logistic_regression";
   if (normalized === "/compare") return "compare";
+  if (
+    normalized === "/connect-ide" ||
+    normalized === "/ide-connect" ||
+    normalized === "/ide"
+  ) {
+    return "ide_connect";
+  }
   return "home";
 }

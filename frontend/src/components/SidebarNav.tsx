@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { HealthResponse } from "../types/api";
 import { PAGE_META, PAGE_ORDER, type PageId } from "../types/routes";
 
@@ -51,6 +52,14 @@ function NavIcon({ pageId }: { pageId: PageId }) {
           <rect x="16" y="12" width="5" height="8" rx="1.5" />
         </svg>
       );
+    case "ide_connect":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <path d="M7.5 9.5L10.5 12l-3 2.5" />
+          <path d="M12.5 14.5h4" />
+        </svg>
+      );
   }
 }
 
@@ -80,22 +89,25 @@ export function SidebarNav({
         {PAGE_ORDER.map((pageId) => {
           const page = PAGE_META[pageId];
           const active = activePage === pageId;
+          const isIdeItem = pageId === "ide_connect";
           return (
-            <a
-              key={pageId}
-              href={page.path}
-              title={page.navLabel}
-              aria-label={page.navLabel}
-              aria-current={active ? "page" : undefined}
-              className={`rail-item ${active ? "active" : ""}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(pageId);
-              }}
-            >
-              <NavIcon pageId={pageId} />
-              <span className="rail-label">{page.navLabel}</span>
-            </a>
+            <Fragment key={pageId}>
+              {isIdeItem && <span className="rail-divider" aria-hidden="true" />}
+              <a
+                href={page.path}
+                title={isIdeItem ? "Connect to IDE (Antigravity, Claude Code, Codex)" : page.navLabel}
+                aria-label={page.navLabel}
+                aria-current={active ? "page" : undefined}
+                className={`rail-item ${isIdeItem ? "rail-item-ide" : ""} ${active ? "active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(pageId);
+                }}
+              >
+                <NavIcon pageId={pageId} />
+                <span className="rail-label">{page.navLabel}</span>
+              </a>
+            </Fragment>
           );
         })}
       </nav>

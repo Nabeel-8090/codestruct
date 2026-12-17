@@ -95,6 +95,14 @@ export function HomePage({
 
         {/* Category Quick-Access Pills */}
         <div className="category-pills" role="navigation" aria-label="Quick model navigation">
+          <button
+            type="button"
+            className="category-pill category-pill-primary"
+            onClick={() => onNavigate("ide_connect")}
+          >
+            <span className="pill-dot violet" />
+            <span>Connect IDE</span>
+          </button>
           {WORKBENCH_PAGES.map((pageId) => {
             const page = PAGE_META[pageId];
             return (
@@ -109,6 +117,32 @@ export function HomePage({
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Main Feature: Connect to IDE Banner */}
+      <section className="home-section" aria-label="IDE Integration Feature">
+        <div className="ide-hero-banner">
+          <div className="ide-hero-copy">
+            <div className="ide-hero-badges">
+              <span className="ide-hero-badge accent">Main Feature</span>
+              <span className="ide-hero-badge">Antigravity</span>
+              <span className="ide-hero-badge">Claude Code</span>
+              <span className="ide-hero-badge">Codex</span>
+            </div>
+            <h2 className="ide-hero-heading">Connect CodeStruct directly to your IDE.</h2>
+            <p className="ide-hero-desc">
+              Real-time structural alerts after every file edit—paste one prompt into your agent
+              or copy the local hook snippets, alongside manual browser checks below.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-primary ide-hero-cta"
+            onClick={() => onNavigate("ide_connect")}
+          >
+            Connect Your IDE →
+          </button>
         </div>
       </section>
 
