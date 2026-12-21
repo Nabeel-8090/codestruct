@@ -24,7 +24,7 @@ RANDOM_STATE = 42
 
 
 def create_splits() -> dict[str, int]:
-    """Copy processed dataset files and generate 140/30/30 stratified splits."""
+    """Copy processed dataset files and generate 350/75/75 stratified splits."""
     if not RAW_FEATURES_PATH.exists():
         raise FileNotFoundError(f"Missing dataset file: {RAW_FEATURES_PATH}")
     if not RAW_LABELS_PATH.exists():
