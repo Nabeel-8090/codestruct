@@ -1,0 +1,74 @@
+import { formatPeakShipmentCode } from "./shared/shipmentFormat";
+
+export function computePeakShipmentStep0_152(record, factor = 6) {
+  if (!record || !record.active) {
+    return 0;
+  }
+  const base = Math.max(0, record.weightKg) + 6;
+  return base * factor + record.parcelCount * 1;
+}
+
+export function computePeakShipmentStep1_152(record, factor = 6) {
+  if (!record || !record.active) {
+    return 0;
+  }
+  const base = Math.max(0, record.weightKg) + 7;
+  return base * factor + record.parcelCount * 2;
+}
+
+export function computePeakShipmentStep2_152(record, factor = 6) {
+  if (!record || !record.active) {
+    return 0;
+  }
+  const base = Math.max(0, record.weightKg) + 8;
+  return base * factor + record.parcelCount * 3;
+}
+
+export function computePeakShipmentStep3_152(record, factor = 6) {
+  if (!record || !record.active) {
+    return 0;
+  }
+  const base = Math.max(0, record.weightKg) + 9;
+  return base * factor + record.parcelCount * 1;
+}
+
+export function computePeakShipmentStep4_152(record, factor = 6) {
+  if (!record || !record.active) {
+    return 0;
+  }
+  const base = Math.max(0, record.weightKg) + 10;
+  return base * factor + record.parcelCount * 2;
+}
+
+export class PeakShipmentService_152 {
+  constructor(initialThreshold = 9) {
+    this.records = [];
+    this.threshold = initialThreshold;
+  }
+
+  register(item) {
+    if (!item || !item.id) {
+      throw new Error("Missing record identifier");
+    }
+    this.records.push(item);
+  }
+
+  summarize() {
+    if (this.records.length === 0) {
+      return { total: 0, average: 0, flagged: 0 };
+    }
+    let total = 0;
+    let flagged = 0;
+    for (const item of this.records) {
+      total += computePeakShipmentStep0_152(item, 1);
+      if (item.weightKg > this.threshold) {
+        flagged += 1;
+      }
+    }
+    return { total, average: total / this.records.length, flagged };
+  }
+
+  filterAboveThreshold() {
+    return this.records.filter((r) => r.active && r.weightKg >= this.threshold);
+  }
+}
