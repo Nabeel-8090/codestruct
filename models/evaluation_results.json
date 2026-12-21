@@ -71,5 +71,5 @@
       ]
     }
   },
-  "limitation_note": "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; validation performance on synthetic code does not guarantee generalization to all real-world codebases."
+  "limitation_note": "Models were trained on 500 synthetically generated JavaScript/TypeScript samples (350 train / 75 validation / 75 test); validation performance on synthetic code does not guarantee generalization to all real-world codebases."
 }

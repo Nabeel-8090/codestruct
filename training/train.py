@@ -180,7 +180,8 @@ def train_all() -> dict[str, Any]:
         "primary_model": primary_model,
         "selection_criterion": "Highest validation F1-score (tie-broken by accuracy, then recall)",
         "limitation_note": (
-            "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; "
+            "Models were trained on 500 synthetically generated JavaScript/TypeScript samples "
+            "(350 train / 75 validation / 75 test); "
             "validation performance on synthetic code does not guarantee generalization to all real-world codebases."
         ),
         "models": model_summaries,

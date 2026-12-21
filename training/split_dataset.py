@@ -1,4 +1,4 @@
-"""Create reproducible stratified 140/30/30 dataset splits without data leakage."""
+"""Create reproducible stratified 70/15/15 dataset splits without data leakage."""
 
 from __future__ import annotations
 

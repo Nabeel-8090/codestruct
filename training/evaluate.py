@@ -70,7 +70,8 @@ def evaluate_models() -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = evaluate_models()
-    print("Validation Comparison (n=30):")
+    val_n = sum(sum(row) for row in next(iter(report["validation_comparison"].values()))["confusion_matrix"])
+    print(f"Validation Comparison (n={val_n}):")
     for model_key, m in report["validation_comparison"].items():
         print(
             f"  {model_key:20s} | acc={m['accuracy']:.4f} prec={m['precision']:.4f} "
