@@ -2,7 +2,7 @@ import type { HealthResponse, ModelInfo } from "../types/api";
 import { PAGE_META, WORKBENCH_PAGES, type PageId } from "../types/routes";
 
 interface HeaderProps {
-  activePage: Exclude<PageId, "home">;
+  activePage: Exclude<PageId, "home" | "ide_connect">;
   onNavigate: (page: PageId) => void;
   health: HealthResponse | null;
   healthError: boolean;
@@ -59,14 +59,25 @@ export function Header({
           </nav>
         </div>
 
-        <span className="status-pill" aria-live="polite">
-          <span className={`status-dot ${isOnline ? "" : "offline"}`} aria-hidden="true" />
-          {isOnline
-            ? `API Ready · ${health?.models_loaded ?? 0}/3`
-            : healthError
-              ? "API Offline"
-              : "Connecting…"}
-        </span>
+        <div className="topbar-right">
+          <button
+            type="button"
+            className="category-pill ide-jump-pill"
+            onClick={() => onNavigate("ide_connect")}
+          >
+            <span className="pill-dot violet" />
+            <span>Connect IDE</span>
+          </button>
+
+          <span className="status-pill" aria-live="polite">
+            <span className={`status-dot ${isOnline ? "" : "offline"}`} aria-hidden="true" />
+            {isOnline
+              ? `API Ready · ${health?.models_loaded ?? 0}/3`
+              : healthError
+                ? "API Offline"
+                : "Connecting…"}
+          </span>
+        </div>
       </div>
 
       <div className="subpage-masthead">
