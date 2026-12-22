@@ -1,11 +1,22 @@
 import { useRef, useState } from "react";
 import type { DragEvent, ChangeEvent } from "react";
-import type { SupportedExtension } from "../types/api";
 import { PAGE_META, type PageId } from "../types/routes";
+import { ThresholdControl } from "./ThresholdControl";
 
 export type InputMode = "upload" | "paste";
 
-const SUPPORTED_EXTENSIONS: SupportedExtension[] = [".js", ".jsx", ".ts", ".tsx"];
+const NON_CODE_EXTENSIONS = new Set([
+  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svg",
+  ".pdf", ".zip", ".tar", ".gz", ".7z", ".rar",
+  ".exe", ".dll", ".so", ".dylib", ".bin", ".o", ".obj", ".class",
+  ".pyc", ".pyo", ".whl", ".wasm",
+  ".mp3", ".mp4", ".wav", ".avi", ".mov",
+  ".woff", ".woff2", ".ttf", ".eot",
+  ".csv", ".tsv", ".parquet", ".sqlite", ".db", ".joblib", ".pkl", ".pt", ".onnx",
+  ".json", ".jsonl", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xml", ".lock",
+  ".md", ".markdown", ".rst", ".txt", ".log", ".env", ".map",
+  ".css", ".scss", ".sass", ".less", ".html", ".htm",
+]);
 
 interface CodeInputPanelProps {
   activePage: PageId;
@@ -16,6 +27,8 @@ interface CodeInputPanelProps {
   pastedCode: string;
   onPastedCodeChange: (value: string) => void;
   loading: boolean;
+  flagThreshold: number;
+  onFlagThresholdChange: (next: number) => void;
   onAnalyze: () => void;
   onClear: () => void;
   onValidationError: (message: string) => void;
@@ -28,7 +41,13 @@ function formatBytes(bytes: number): string {
 
 function hasSupportedExtension(name: string): boolean {
   const lower = name.toLowerCase();
-  return SUPPORTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
+  if (lower.endsWith(".min.js") || lower.endsWith(".min.css") || lower.endsWith(".d.ts")) {
+    return false;
+  }
+  const dot = lower.lastIndexOf(".");
+  if (dot <= 0 || dot === lower.length - 1) return false;
+  const ext = lower.slice(dot);
+  return !NON_CODE_EXTENSIONS.has(ext);
 }
 
 export function CodeInputPanel({
@@ -40,6 +59,8 @@ export function CodeInputPanel({
   pastedCode,
   onPastedCodeChange,
   loading,
+  flagThreshold,
+  onFlagThresholdChange,
   onAnalyze,
   onClear,
   onValidationError,
@@ -57,7 +78,7 @@ export function CodeInputPanel({
     const file = fileList[0];
     if (!hasSupportedExtension(file.name)) {
       onValidationError(
-        `Unsupported file extension for "${file.name}". Only .js, .jsx, .ts, and .tsx files are supported.`,
+        `"${file.name}" is not a supported source code file. Binary, media, data, and doc files are skipped.`,
       );
       return;
     }
@@ -122,7 +143,7 @@ export function CodeInputPanel({
             className={`dropzone ${isDragging ? "dragging" : ""}`}
             role="button"
             tabIndex={0}
-            aria-label="Drop a .js, .jsx, .ts, or .tsx file here or press Enter to browse"
+            aria-label="Drop any source code file here or press Enter to browse"
             onClick={() => !loading && fileInputRef.current?.click()}
             onKeyDown={(e) => {
               if ((e.key === "Enter" || e.key === " ") && !loading) {
@@ -139,7 +160,7 @@ export function CodeInputPanel({
           >
             <p className="dropzone-title">Drop a source file here</p>
             <p className="dropzone-hint">
-              Single .js, .jsx, .ts, or .tsx file · up to 512 KB
+              Any source file (.py, .c, .cpp, .js, .ts, .java, .go, .rs, .cs, .php, .rb + 40 more) · up to 512 KB
             </p>
             <button
               type="button"
@@ -155,7 +176,6 @@ export function CodeInputPanel({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".js,.jsx,.ts,.tsx"
               onChange={handleFileInputChange}
               hidden
             />
@@ -185,19 +205,28 @@ export function CodeInputPanel({
             className="code-textarea"
             value={pastedCode}
             onChange={(e) => onPastedCodeChange(e.target.value)}
-            placeholder="Paste JavaScript, JSX, TypeScript, or TSX code here..."
+            placeholder="Paste Python, C/C++, JavaScript, TypeScript, Java, Go, Rust, or any source code..."
             spellCheck={false}
             disabled={loading}
             aria-label="Source code editor"
           />
           <div className="editor-footer">
-            <span>Auto-detects .js, .jsx, .ts, .tsx</span>
+            <span>Auto-detects 45+ languages</span>
             <span className="editor-stats">
               {lineCount} {lineCount === 1 ? "line" : "lines"} · {pastedCode.length} chars
             </span>
           </div>
         </div>
       )}
+
+      <div className="workbench-threshold-wrap">
+        <ThresholdControl
+          value={flagThreshold}
+          onChange={onFlagThresholdChange}
+          disabled={loading}
+          compact
+        />
+      </div>
 
       <div className="run-dock">
         <div className="dock-pipeline">

@@ -1,4 +1,4 @@
-"""Create reproducible stratified 140/30/30 dataset splits without data leakage."""
+"""Create reproducible stratified 70/15/15 dataset splits without data leakage."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ RANDOM_STATE = 42
 
 
 def create_splits() -> dict[str, int]:
-    """Copy processed dataset files and generate 350/75/75 stratified splits."""
+    """Copy processed dataset files and generate stratified 70/15/15 splits."""
     if not RAW_FEATURES_PATH.exists():
         raise FileNotFoundError(f"Missing dataset file: {RAW_FEATURES_PATH}")
     if not RAW_LABELS_PATH.exists():

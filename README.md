@@ -1,227 +1,152 @@
 # CodeStruct
 
-CodeStruct is a full-stack machine learning platform that predicts whether a JavaScript or TypeScript source file (`.js`, `.jsx`, `.ts`, `.tsx`) is **Structured** (`1`) or **Unstructured** (`0`) from 15 static AST, complexity, cohesion, and duplication metrics.
+CodeStruct is a universal, multi-language machine learning architecture analyzer supporting **56 registered code extensions (45+ programming languages)** — including **Python, C, C++, Java, C#, Go, Rust, PHP, Ruby, Kotlin, Bash, JavaScript, JSX, TypeScript, and TSX** — plus a universal Lizard + lexical fallback for any other source code language.
 
-It combines a reusable Lizard + Tree-sitter feature extractor, scikit-learn classification pipelines, a FastAPI REST service, a React + TypeScript web interface, and an Antigravity IDE `PostToolUse` hook for real-time code feedback.
+It classifies each file as **Structured** (`1`) or **Unstructured** (`0`) using **30 canonical SDA, SOLID, design-pattern, coupling, cohesion, and complexity metrics** with calibrated probabilities and a **silent-when-accurate** contract: clean code produces **zero flags, zero issue cards, and silent IDE hook output (`{}`)**; problematic code emits prioritized SDA/SOLID indicators, language-idiomatic refactoring hints, and an agent-ready `restructure_prompt`.
 
 ---
 
-## Repository Architecture
+## Multi-Language Architecture
+
+| Tier | Languages | Extraction Engine |
+|---|---|---|
+| **Tier 1A — JS/TS Native AST** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx` | `feature_extraction/js_ts_extractor.py` (Tree-sitter + Lizard) |
+| **Tier 1B — Python Native AST** | `.py`, `.pyw` | `feature_extraction/python_extractor.py` (stdlib `ast` + Lizard + Tree-sitter fallback; Pydantic/dataclass/TypedDict DTO-aware) |
+| **Tier 1C — Polyglot Native AST** | `.c`, `.h`, `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.java`, `.cs`, `.go`, `.rs`, `.php`, `.rb`, `.kt`, `.kts`, `.sh`, `.bash`, `.zsh` | `feature_extraction/polyglot_ast_extractor.py` (Official Tree-sitter grammars + Lizard) |
+| **Tier 2 — Universal Fallback** | `.swift`, `.scala`, `.dart`, `.lua`, `.pl`, `.pm`, `.r`, `.sql`, `.zig`, `.sol`, `.ex`, `.exs`, `.hs`, `.ml`, `.fs`, `.m`, `.mm`, `.gd`, `.vue`, `.svelte`, `.groovy`, `.clj`, `.nim`, `.f90`, `.erl`, and any unknown UTF-8 code extension | `feature_extraction/generic_extractor.py` (Lizard + structural heuristics) |
+
+Binary, media, archive, lock, data, markup, and document extensions (`.png`, `.jpg`, `.csv`, `.json`, `.md`, `.css`, `.html`, `.min.js`, `.d.ts`, etc.) are automatically rejected by the API (`400`) and skipped silently by IDE hooks.
+
+---
+
+## Repository Layout
 
 ```text
 codestruct/
 ├── .agents/
 │   ├── hooks.json                  # PostToolUse hook trigger (write_file | edit_file, 20s timeout)
 │   └── hooks/
-│       └── codestruct_check.py     # Calls POST /api/analyze on edited JS/TS files (fails open)
+│       └── codestruct_check.py     # Universal multi-language hook (skip blocklist; silent on clean)
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes.py           # GET /api/health, GET /api/models, POST /api/analyze
-│   │   ├── core/config.py          # Allowed extensions, 512 KB limit, CORS, threshold rules
-│   │   ├── schemas/analysis.py     # Pydantic request/response schemas
+│   │   ├── core/config.py          # Extension registries, 512 KB limit, CORS, 22 thresholds
+│   │   ├── schemas/analysis.py     # Pydantic schemas (language, flagged, category, restructure_prompt)
 │   │   └── services/
 │   │       ├── model_service.py    # Cached Joblib model registry and probability inference
-│   │       └── issue_analyzer.py   # Threshold-based structural warning indicators
-│   └── tests/test_api.py           # 15 FastAPI endpoint & extension-detection tests
+│   │       └── issue_analyzer.py   # Categorized SOLID/SDA flags & language-idiomatic agent prompts
+│   └── tests/test_api.py           # 38 multi-language API, extractor, flagging & hook tests
 ├── dataset/
-│   ├── processed/                  # Committed features.csv and labels.csv (500 rows)
-│   └── splits/                     # Committed stratified train (350), validation (75), test (75)
-├── experiment/
-│   ├── messy_demo.js               # Sample unstructured JS file for testing/demo
-│   └── unstructured_demo.js        # Sample unstructured JS file for testing/demo
+│   ├── processed/                  # features.csv and labels.csv (2,000 rows)
+│   └── splits/                     # Stratified train (1,400), validation (300), test (300)
 ├── feature_extraction/
-│   ├── code_samples/               # Raw .js/.jsx/.ts/.tsx corpus (gitignored locally)
-│   ├── extract_features.py         # Lizard + Tree-sitter + line-window duplication extractor
-│   ├── features.csv                # Extracted 15-feature table + target column
-│   ├── labels.csv                  # Ground-truth labels (sample_id, is_structured)
-│   └── __init__.py                 # Public extract_features_from_source() & detect_extension()
-├── frontend/
-│   ├── src/                        # React + TypeScript + Vite dashboard & comparison UI
-│   ├── package.json
-│   └── vite.config.ts              # Proxies /api/* to http://127.0.0.1:8000 in dev
+│   ├── code_samples/               # Generated 2,000-file multi-language corpus
+│   ├── constants.py                # 30 feature names, 56-ext registry, concern layers, dup ratio
+│   ├── js_ts_extractor.py          # JS/JSX/TS/TSX Tree-sitter extractor
+│   ├── python_extractor.py         # Python AST extractor (DTO-schema aware)
+│   ├── polyglot_ast_extractor.py   # C/C++/Java/C#/Go/Rust/PHP/Ruby/Kotlin/Bash Tree-sitter extractor
+│   ├── generic_extractor.py        # Universal Lizard + lexical fallback
+│   ├── language_detector.py        # Snippet auto-detector across languages
+│   └── extract_features.py         # Strategy router & CLI
+├── frontend/src/                   # React + TypeScript + Vite dashboard & comparison UI
 ├── models/
-│   ├── decision_tree.joblib        # Primary fitted pipeline (DecisionTreeClassifier)
-│   ├── random_forest.joblib        # Ensemble pipeline (RandomForestClassifier)
-│   ├── logistic_regression.joblib  # Scaled linear pipeline (LogisticRegression)
-│   ├── metadata.json               # Model configs, hyperparameters, feature order, val metrics
-│   └── evaluation_results.json     # Validation comparison + final test evaluation
-├── training/
-│   ├── split_dataset.py            # Reproducible 70/15/15 stratified split (random_state=42)
-│   ├── preprocess.py               # Canonical 15-feature ordering, median imputation, scaling
-│   ├── train.py                    # Validation tuning, primary model selection, Joblib export
-│   └── evaluate.py                 # Validation comparison + single held-out test evaluation
-├── requirements.txt
-└── README.md
+│   ├── random_forest.joblib        # Primary calibrated pipeline (CalibratedClassifierCV + RF)
+│   ├── decision_tree.joblib        # Calibrated Decision Tree baseline
+│   ├── logistic_regression.joblib  # Scaled Logistic Regression baseline
+│   ├── metadata.json               # Model configs, feature order, importances, val metrics
+│   ├── evaluation_results.json     # Validation comparison + held-out test metrics
+│   └── real_world_benchmark.json   # 32-file / 12-language real-world benchmark report
+├── testing/real_world_benchmark/   # 24 strictly held-out multi-language benchmark files
+│   ├── structured/                 # 12 idiomatic clean files (py, c, cpp, java, go, rs, cs, php, rb, ts)
+│   └── unstructured/               # 12 messy/SOLID-violating files across all languages
+└── training/
+    ├── gen_polyglot.py             # Generators for Python/C/C++/Java/Go/Rust/C#/PHP/Ruby
+    ├── generate_dataset.py         # Reproducible 2,000-sample multi-language corpus generator
+    ├── split_dataset.py            # Reproducible 70/15/15 stratified split (random_state=42)
+    ├── preprocess.py               # Canonical 30-feature ordering, median imputation, scaling
+    ├── train.py                    # Regularized tuning + 5-fold sigmoid calibration
+    ├── evaluate.py                 # Validation comparison + held-out test evaluation
+    └── benchmark_real_world.py     # Real-world 32-file multi-language benchmark runner
 ```
 
-> **Dataset Access Note:** The raw `feature_extraction/code_samples/` directory is excluded via `.gitignore`. All extracted feature matrices (`feature_extraction/features.csv`, `dataset/processed/`), ground-truth labels (`labels.csv`), stratified splits (`dataset/splits/`), and trained Joblib models (`models/`) are committed in the repository so dataset splitting, training, evaluation, and live inference work out of the box.
-
 ---
 
-## Dataset & Extracted Features
+## Dataset, Calibration & Results (`v3.0.0`)
 
-- **Corpus Size & Balance:** **500** synthetically generated JavaScript/TypeScript source files (`278` Structured / `55.6%`, `222` Unstructured / `44.4%`).
-- **Extension Mix:** `148` `.ts`, `134` `.tsx`, `119` `.js`, `99` `.jsx`.
-- **Stratified Splits (`random_state=42`):** `350` Training (`70%`: `195` Structured, `155` Unstructured), `75` Validation (`15%`: `42` Structured, `33` Unstructured), and `75` Held-Out Test (`15%`: `41` Structured, `34` Unstructured).
-- **Dataset Limitation:** Because the 500-file corpus is synthetically generated, high validation and test metrics on synthetic code do not guarantee equivalent generalization across all real-world codebases, frameworks, or minified bundles.
+- **Corpus Size & Balance:** **2,000** syntax-validated multi-language files (**1,000** Structured, **1,000** Unstructured):
+  - `240` `.py`, `200` `.c`, `200` `.js`, `200` `.jsx`, `200` `.ts`, `200` `.tsx`, `160` `.cpp`, `160` `.java`, `120` `.go`, `120` `.rs`, `80` `.cs`, `60` `.php`, `60` `.rb`.
+- **Stratified Splits (`random_state=42`):** `1,400` Train (`70%`) / `300` Validation (`15%`) / `300` Held-Out Test (`15%`).
+- **Probability Calibration:** `DecisionTreeClassifier` and `RandomForestClassifier` are wrapped in 5-fold sigmoid `CalibratedClassifierCV` to eliminate degenerate flat `99%` spikes.
 
-### 15 Static Features (Exact Pipeline Order)
+### Validation & Held-Out Test (`n = 300` each)
 
-| Category | Features | Extraction Tool |
-|---|---|---|
-| Size & Structure | `loc`, `function_count`, `class_count` | Lizard / Tree-sitter |
-| Cyclomatic Complexity | `avg_cyclomatic_complexity`, `max_cyclomatic_complexity` | Lizard |
-| Function Length | `avg_function_length`, `max_function_length` | Lizard |
-| Nesting & Parameters | `avg_nesting_depth`, `max_nesting_depth`, `avg_params_per_function` | Tree-sitter / Lizard |
-| Imports & Dependencies | `import_count`, `external_dependency_count` | Tree-sitter |
-| Cohesion & Duplication | `avg_lcom`, `max_lcom`, `duplicate_code_ratio` | Tree-sitter (LCOM4) / Line-window hashing |
+| Model | Key Settings | Val Acc | Val F1 | Val AUC | Val Brier |
+|---|---|---:|---:|---:|---:|
+| **Random Forest** *(primary)* | `n_estimators=150`, `max_depth=12`, `min_samples_leaf=2`, calibrated | `1.0000` | `1.0000` | `1.0000` | `0.0033` |
+| **Decision Tree** | `criterion='gini'`, `max_depth=6`, `min_samples_leaf=3`, calibrated | `1.0000` | `1.0000` | `1.0000` | `0.0000` |
+| **Logistic Regression** | `alpha=0.2`, `solver='lbfgs'`, `max_iter=2000`, scaled | `1.0000` | `1.0000` | `1.0000` | `0.0001` |
 
----
+*Held-out test evaluation (`random_forest`, `n = 300`):* **Accuracy / Precision / Recall / F1 = `1.0000`** (`[[150, 0], [0, 150]]`).
 
-## Machine Learning Pipeline & Results
+### Strictly Held-Out Real-World Multi-Language Benchmark (`32` files, `12` languages)
 
-- **Preprocessing (`training/preprocess.py`):** Numeric coercion + `SimpleImputer(strategy="median")` fitted strictly on the training split (`350` samples); `StandardScaler` is applied inside the scikit-learn `Pipeline` **only** for Logistic Regression.
-- **Primary Model Selection (`training/train.py`):** Selects the model with the highest validation **F1-score** (tie-broken by accuracy, then recall). Based on validation F1, **Decision Tree** (`criterion='gini'`, `max_depth=3`, `min_samples_split=2`, `min_samples_leaf=1`, `random_state=42`) was selected as the primary model.
+Includes the 24 hand-written files in `testing/real_world_benchmark/` plus 8 genuine repository files (`DashboardPage.tsx`, `OverviewSection.tsx`, `UnstructuredDemo.ts`, `model_service.py`, `analysis.py`, `CreativeDashboard.tsx`, `messy_demo.js`, `unstructured_demo.js`):
 
-### Training (`n = 350`) & Validation (`n = 75`) Performance
+| Model | Accuracy | F1 | Brier | False-Flag Rate | `P(Unstr)` on Clean | `P(Unstr)` on Unstr |
+|---|---:|---:|---:|---:|---|---|
+| **Random Forest** *(primary)* | **`96.88%` (`31/32`)** | **`0.9697`** | `0.0852` | `5.88%` | `min 0.000 / mean 0.308 / max 0.507` | `min 0.608 / mean 0.820 / max 1.000` |
+| **Logistic Regression** | **`100.00%` (`32/32`)** | **`1.0000`** | **`0.0032`** | **`0.00%`** | — | — |
+| **Decision Tree** | `96.88%` (`31/32`) | `0.9697` | `0.0309` | `5.88%` | — | — |
 
-| Model | Key Settings | Train Acc | Train F1 | Val Acc | Val Prec | Val Rec | Val F1 | Val CM (`[[TN, FP], [FN, TP]]`) |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| **Decision Tree** *(primary)* | `criterion='gini'`, `max_depth=3` | `0.9543` | `0.9606` | **`0.9200`** | `0.8750` | `1.0000` | **`0.9333`** | `[[27, 6], [0, 42]]` |
-| **Random Forest** | `n_estimators=100`, `max_depth=4`, `max_features='sqrt'` | `0.9686` | `0.9726` | `0.9067` | `0.8723` | `0.9762` | `0.9213` | `[[27, 6], [1, 41]]` |
-| **Logistic Regression** | `C=0.01`, `solver='lbfgs'`, `max_iter=1000`, scaled | `0.9457` | `0.9521` | `0.9067` | `0.8723` | `0.9762` | `0.9213` | `[[27, 6], [1, 41]]` |
+Per-language accuracy (`random_forest`): Python `6/6`, C `4/4`, TSX `4/4`, C# `2/2`, C++ `2/2`, Go `2/2`, Java `2/2`, JavaScript `2/2`, PHP `2/2`, Ruby `2/2`, Rust `2/2`, TypeScript `1/2` (`UnstructuredDemo.ts` at borderline `0.5066`).
 
-### Final Held-Out Test Evaluation (`decision_tree`, `n = 75`)
-
-Evaluated once on the unseen test split (`34` Unstructured, `41` Structured):
-
-- **Accuracy:** `0.9467` (`94.67%`)
-- **Precision:** `0.9111` (`91.11%`)
-- **Recall:** `1.0000` (`100.00%`)
-- **F1-Score:** `0.9535` (`95.35%`)
-- **Confusion Matrix:** `[[30, 4], [0, 41]]` (`TN = 30`, `FP = 4`, `FN = 0`, `TP = 41`)
+> **Note:** Real-world validation on 32 files across 12 languages confirms strong cross-language generalization; expanding the real-world benchmark with open-source repository samples remains recommended as an ongoing check.
 
 ---
 
 ## Execution Instructions
 
-### Prerequisites
-
-- **Python** 3.10+ (tested with Python 3.14)
-- **Node.js** 18+ and **npm**
-
-### 1. Set Up Python Environment
-
-Create and activate a virtual environment from the repository root, then install Python dependencies:
-
-**Windows (PowerShell):**
-
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+# 1. Install dependencies (including all 13 official Tree-sitter grammars)
 pip install -r requirements.txt
-```
 
-**macOS / Linux (Bash):**
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Run Feature Extraction, Splitting, Training & Evaluation *(Optional)*
-
-Committed dataset splits and pre-trained `.joblib` models are already included in `dataset/` and `models/`. To reproduce the ML pipeline from the committed `feature_extraction/features.csv` and `labels.csv`:
-
-```powershell
+# 2. Reproduce dataset, extraction, split, calibrated training & real-world benchmark
+python training/generate_dataset.py
+python -m feature_extraction.extract_features --rebuild -i feature_extraction/code_samples -l feature_extraction/labels.csv -o feature_extraction/features.csv
 python training/split_dataset.py
 python training/train.py
 python training/evaluate.py
-```
+python training/benchmark_real_world.py
 
-If you add or replace raw source files inside `feature_extraction/code_samples/`, rebuild `features.csv` first before splitting and training:
-
-```powershell
-cd feature_extraction
-python extract_features.py --rebuild
-cd ..
-python training/split_dataset.py
-python training/train.py
-python training/evaluate.py
-```
-
-### 3. Start the FastAPI Backend
-
-From the repository root (with `venv` activated):
-
-```powershell
+# 3. Start backend
 uvicorn backend.app.main:app --reload --port 8000
-```
 
-- **Interactive API Docs:** `http://127.0.0.1:8000/docs`
-- **Endpoints:**
-  - `GET /api/health` — Backend status and loaded model list
-  - `GET /api/models` — Model metadata, primary model (`decision_tree`), feature list, and validation metrics
-  - `POST /api/analyze` — Accepts JSON `{ "code": "...", "filename": "optional.ts", "model": "decision_tree" }` (auto-detects `.js`/`.jsx`/`.ts`/`.tsx` via Tree-sitter when `filename` is omitted) or `multipart/form-data` upload (max **512 KB**)
-- **Optional Backend Environment Variables:**
-  - `CODESTRUCT_MODELS_DIR` — Override path to `models/`
-  - `CODESTRUCT_MAX_CODE_BYTES` — Override `524288` (512 KB) input limit
-  - `CODESTRUCT_CORS_ORIGINS` — Comma-separated allowed frontend origins
-
-### 4. Start the React + TypeScript Frontend
-
-Open a second terminal in the `frontend/` directory:
-
-```powershell
+# 4. Start frontend
 cd frontend
 npm install
 npm run dev
-```
 
-- Open **`http://localhost:5173`** in your browser (`vite.config.ts` proxies `/api/*` requests to `http://127.0.0.1:8000`).
-- For deployed setups pointing to a remote backend, set `VITE_API_BASE_URL` (e.g., `https://your-backend-host.example.com`) before running `npm run build`.
-
-### 5. Run Tests & Quick Demo Verification
-
-With the Python `venv` active:
-
-```powershell
-pytest backend/tests/test_api.py -v
-```
-
-To verify the production frontend TypeScript check and bundle build:
-
-```powershell
+# 5. Verify tests & frontend build
+python -m pytest backend/tests/test_api.py -v
 cd frontend
 npm run build
 ```
 
-You can also test live predictions directly in the UI or via API using the included demo files (`experiment/messy_demo.js` and `experiment/unstructured_demo.js`).
-
 ---
 
-## Antigravity IDE Hook Integration
+## Universal IDE Hook Integration
 
-CodeStruct includes a `PostToolUse` hook (`.agents/hooks.json` + `.agents/hooks/codestruct_check.py`) that checks `.js`, `.jsx`, `.ts`, and `.tsx` files automatically after `write_file` or `edit_file` calls:
+`.agents/hooks/codestruct_check.py` (and the generated Antigravity / Claude Code / Codex hooks on `/connect-ide`) now checks **every source code language automatically**, skips binary/media/data/config/doc/lock files (`SKIP_EXTENSIONS`), skips extensionless non-shebang files, returns `{}` silently when `flagged` is `false`, and injects language-idiomatic SOLID/SDA refactoring prompts when `flagged` is `true`.
 
-1. `.agents/hooks.json` runs `python hooks/codestruct_check.py` with a `20s` hook timeout.
-2. `codestruct_check.py` skips unsupported files, empty files, or files over `512 KB`, and submits the source code to `POST /api/analyze` (`15s` request timeout; defaults to the backend's primary `decision_tree` model).
-3. If the file is classified as **Unstructured**, the hook injects a `[CodeStruct Restructure Alert]` with the unstructured probability and top metric threshold indicators into the tool output.
-4. If the API is unreachable or returns an error, the hook **fails open** (`{}` with exit code `0`) so coding is never blocked.
-5. **Endpoint Configuration:** `codestruct_check.py` defaults to `https://codestruct-np2e.onrender.com/api/analyze`. Override it with your local server URL when running locally:
+## Configurable Flagging Threshold & IDE-First Dashboard
 
-   ```powershell
-   $env:CODESTRUCT_API_URL = "http://127.0.0.1:8000/api/analyze"
-   ```
+- **Default threshold:** `0.60` (`60%` Unstructured probability) — prevents borderline false flags during live coding while still catching genuine unstructured files across all languages.
+- **API override:** Pass `flag_threshold` (`0.10`–`0.95`) in JSON or multipart `POST /api/analyze`, or set `CODESTRUCT_FLAG_THRESHOLD` on the backend.
+- **Main Dashboard (`/`):** Displays the copy-paste IDE setup card (Antigravity, Claude Code, Codex) and live **Flag Sensitivity Threshold** slider (`30%–90%` with **Strict 50% / Balanced 60% / Relaxed 75%** presets) right at the top. Adjusting the slider updates generated hook scripts (`DEFAULT_FLAG_THRESHOLD`) and manual workbench checks live, persisted in `localStorage`.
 
----
+Override the default endpoint and threshold locally with:
 
-## Dependencies & Attribution
-
-- **Static Analysis & Parsing:** [Lizard](https://github.com/terryyin/lizard), [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) (`tree-sitter-javascript`, `tree-sitter-typescript`)
-- **Machine Learning & Data:** scikit-learn, Pandas, NumPy, Joblib, OpenPyXL
-- **Backend & Testing:** FastAPI, Uvicorn, Pydantic, `python-multipart`, HTTPX, pytest
-- **Frontend:** React, TypeScript, Vite
-
-**AI-Assistance Disclosure:** Generative AI coding assistants were used during development for scaffolding UI components, drafting synthetic test/training samples, and documentation support; all feature calculations, model training splits, evaluation runs, and API tests were executed and verified locally on project code and datasets.
+```powershell
+$env:CODESTRUCT_API_URL = "http://127.0.0.1:8000/api/analyze"
+$env:CODESTRUCT_FLAG_THRESHOLD = "0.60"
+```

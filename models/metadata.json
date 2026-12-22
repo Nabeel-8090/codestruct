@@ -1,123 +1,187 @@
 {
-  "model_version": "1.0.0",
-  "trained_at_utc": "2026-12-14T17:08:33.313077+00:00",
+  "model_version": "3.0.0",
+  "trained_at_utc": "2026-12-22T09:06:03.526391+00:00",
+  "feature_count": 30,
   "feature_columns": [
     "loc",
     "function_count",
     "class_count",
+    "export_count",
     "avg_cyclomatic_complexity",
     "max_cyclomatic_complexity",
     "avg_function_length",
     "max_function_length",
     "avg_nesting_depth",
     "max_nesting_depth",
+    "callback_nesting_depth",
     "avg_params_per_function",
     "import_count",
     "external_dependency_count",
+    "efferent_coupling",
+    "law_of_demeter_violations",
+    "global_mutable_state_count",
     "avg_lcom",
     "max_lcom",
-    "duplicate_code_ratio"
+    "duplicate_code_ratio",
+    "state_and_effect_count",
+    "max_methods_per_class",
+    "concern_layer_count",
+    "ocp_switch_typecheck_count",
+    "lsp_violation_count",
+    "isp_max_interface_members",
+    "dip_concrete_instantiation_count",
+    "di_abstraction_ratio",
+    "design_pattern_signal_count",
+    "antipattern_signal_count"
   ],
+  "supported_extensions_count": 56,
   "target_mapping": {
     "0": "Unstructured",
     "1": "Structured"
   },
   "dataset_splits": {
-    "train_size": 350,
-    "validation_size": 75
+    "total_size": 2000,
+    "train_size": 1400,
+    "validation_size": 300,
+    "test_size": 300
   },
-  "primary_model": "decision_tree",
-  "selection_criterion": "Highest validation F1-score (tie-broken by accuracy, then recall)",
-  "limitation_note": "Models were trained on 200 LLM-generated JavaScript/TypeScript samples; validation performance on synthetic code does not guarantee generalization to all real-world codebases.",
+  "primary_model": "random_forest",
+  "selection_criterion": "Highest validation F1-score, accuracy, lowest Brier score, then recall",
+  "limitation_note": "Models were trained on 2000 multi-language samples across 13 core extensions and 30 SDA/SOLID/design-pattern features with sigmoid probability calibration. Synthetic training metrics do not replace real-world evaluation; see models/real_world_benchmark.json.",
   "models": {
     "decision_tree": {
       "name": "decision_tree",
       "display_name": "Decision Tree",
-      "role": "Baseline tree model",
+      "role": "Calibrated tree baseline",
       "artifact_file": "decision_tree.joblib",
       "scaled_features": false,
+      "calibrated": true,
       "hyperparameters": {
         "criterion": "gini",
-        "max_depth": 3,
-        "min_samples_leaf": 1,
-        "min_samples_split": 2,
+        "max_depth": 6,
+        "min_samples_leaf": 3,
+        "min_samples_split": 6,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 0.92,
-        "precision": 0.875,
+        "accuracy": 1.0,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.9333,
+        "f1": 1.0,
         "confusion_matrix": [
           [
-            27,
-            6
+            150,
+            0
           ],
           [
             0,
-            42
+            150
           ]
-        ]
+        ],
+        "roc_auc": 1.0,
+        "brier_score": 0.0
+      },
+      "feature_importances": {
+        "design_pattern_signal_count": 0.6909,
+        "di_abstraction_ratio": 0.1452,
+        "antipattern_signal_count": 0.1071,
+        "max_function_length": 0.0334,
+        "callback_nesting_depth": 0.0234,
+        "loc": 0.0,
+        "function_count": 0.0,
+        "class_count": 0.0,
+        "export_count": 0.0,
+        "avg_cyclomatic_complexity": 0.0
       }
     },
     "random_forest": {
       "name": "random_forest",
       "display_name": "Random Forest",
-      "role": "Ensemble candidate",
+      "role": "Calibrated ensemble model",
       "artifact_file": "random_forest.joblib",
       "scaled_features": false,
+      "calibrated": true,
       "hyperparameters": {
-        "max_depth": 4,
-        "max_features": "sqrt",
-        "min_samples_leaf": 1,
-        "min_samples_split": 2,
-        "n_estimators": 100,
+        "max_depth": 12,
+        "max_features": "log2",
+        "min_samples_leaf": 2,
+        "min_samples_split": 4,
+        "n_estimators": 150,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 0.9067,
-        "precision": 0.8723,
-        "recall": 0.9762,
-        "f1": 0.9213,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "confusion_matrix": [
           [
-            27,
-            6
+            150,
+            0
           ],
           [
-            1,
-            41
+            0,
+            150
           ]
-        ]
+        ],
+        "roc_auc": 1.0,
+        "brier_score": 0.0033
+      },
+      "feature_importances": {
+        "design_pattern_signal_count": 0.2158,
+        "antipattern_signal_count": 0.106,
+        "avg_function_length": 0.0669,
+        "di_abstraction_ratio": 0.0668,
+        "avg_nesting_depth": 0.0613,
+        "avg_cyclomatic_complexity": 0.0499,
+        "export_count": 0.0457,
+        "lsp_violation_count": 0.037,
+        "max_function_length": 0.0344,
+        "isp_max_interface_members": 0.034
       }
     },
     "logistic_regression": {
       "name": "logistic_regression",
       "display_name": "Logistic Regression",
-      "role": "Linear baseline model",
+      "role": "Scaled linear model",
       "artifact_file": "logistic_regression.joblib",
       "scaled_features": true,
+      "calibrated": false,
       "hyperparameters": {
-        "C": 0.01,
-        "max_iter": 1000,
+        "alpha": 0.2,
+        "max_iter": 2000,
         "random_state": 42,
         "solver": "lbfgs"
       },
       "validation_metrics": {
-        "accuracy": 0.9067,
-        "precision": 0.8723,
-        "recall": 0.9762,
-        "f1": 0.9213,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
         "confusion_matrix": [
           [
-            27,
-            6
+            150,
+            0
           ],
           [
-            1,
-            41
+            0,
+            150
           ]
-        ]
+        ],
+        "roc_auc": 1.0,
+        "brier_score": 0.0001
+      },
+      "feature_importances": {
+        "antipattern_signal_count": 0.0945,
+        "lsp_violation_count": 0.0889,
+        "design_pattern_signal_count": 0.0862,
+        "export_count": 0.0745,
+        "ocp_switch_typecheck_count": 0.0666,
+        "isp_max_interface_members": 0.0665,
+        "global_mutable_state_count": 0.059,
+        "concern_layer_count": 0.0513,
+        "state_and_effect_count": 0.0432,
+        "callback_nesting_depth": 0.039
       }
     }
   }

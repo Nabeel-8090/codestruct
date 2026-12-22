@@ -1,4 +1,5 @@
 import type { AnalyzeResponse } from "../types/api";
+import { CopyCodeBlock } from "./CopyCodeBlock";
 import { IssuesPanel } from "./IssuesPanel";
 import { MetricsGrid } from "./MetricsGrid";
 
@@ -15,13 +16,16 @@ export function CompareResults({ results, onReset }: CompareResultsProps) {
   const unstructuredVotes = results.length - structuredVotes;
   const isUnanimous = structuredVotes === results.length || unstructuredVotes === results.length;
   const majorityLabel = structuredVotes >= unstructuredVotes ? "Structured" : "Unstructured";
+  const flaggedResult = results.find((r) => r.flagged ?? r.prediction === 0) ?? null;
 
   return (
     <div className="compare-section">
       <section className="compare-consensus" aria-label="Model consensus">
         <div className="consensus-left">
           <div className="verdict-file">
-            <span className="verdict-ext">{first.extension}</span>
+            <span className="verdict-ext">
+              {first.language ? `${first.language} · ${first.extension}` : first.extension}
+            </span>
             <span className="verdict-filename" title={first.filename}>
               {first.filename}
             </span>
@@ -42,6 +46,7 @@ export function CompareResults({ results, onReset }: CompareResultsProps) {
       <div className="compare-grid">
         {results.map((item) => {
           const isStructured = item.prediction === 1;
+          const isFlagged = item.flagged ?? !isStructured;
           const structuredPct = Math.round(item.probabilities.structured * 1000) / 10;
           const unstructuredPct = Math.round(item.probabilities.unstructured * 1000) / 10;
           const dominantPct = isStructured ? structuredPct : unstructuredPct;
@@ -50,7 +55,11 @@ export function CompareResults({ results, onReset }: CompareResultsProps) {
             <article key={item.model} className="verdict-card compare-card">
               <div className="compare-card-head">
                 <span className="compare-model-name">{item.model_display_name}</span>
-                <span className="verdict-sub">Class {item.prediction}</span>
+                {isFlagged ? (
+                  <span className="flag-pill">Flag (&ge; {Math.round((item.flag_threshold ?? 0.6) * 100)}%)</span>
+                ) : (
+                  <span className="clean-pill">No Flag (&lt; {Math.round((item.flag_threshold ?? 0.6) * 100)}%)</span>
+                )}
               </div>
 
               <div className="verdict-hero">
@@ -91,7 +100,20 @@ export function CompareResults({ results, onReset }: CompareResultsProps) {
         })}
       </div>
 
-      <IssuesPanel issues={first.issues} />
+      {flaggedResult && <IssuesPanel issues={flaggedResult.issues} />}
+
+      {flaggedResult?.restructure_prompt && (
+        <section className="agent-refactor-card" aria-label="Prompt for your coding agent">
+          <CopyCodeBlock
+            title="Prompt for Your Coding Agent"
+            badge={`Flagged by ${flaggedResult.model_display_name}`}
+            copyLabel="Copy Prompt"
+            code={flaggedResult.restructure_prompt}
+            maxHeight={220}
+          />
+        </section>
+      )}
+
       <MetricsGrid features={first.features} />
     </div>
   );

@@ -128,12 +128,15 @@ export function Header({
             </div>
           )}
 
-          <div className="masthead-langs" aria-label="Supported extensions">
+          <div className="masthead-langs" aria-label="Supported languages">
             <span>Supported:</span>
-            <code>.js</code>
-            <code>.jsx</code>
-            <code>.ts</code>
-            <code>.tsx</code>
+            <code>.py</code>
+            <code>.c/.cpp</code>
+            <code>.js/.ts</code>
+            <code>.java</code>
+            <code>.go</code>
+            <code>.rs</code>
+            <code>+40</code>
           </div>
         </div>
       </div>

@@ -16,3 +16,6 @@ frontend/dist/
 Thumbs.db
 *.tmp
 *.log
+
+# Generated sample data (reproducible via training/generate_dataset.py)
+feature_extraction/code_samples/

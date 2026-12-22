@@ -27,6 +27,20 @@ const ALL_MODELS: ModelKey[] = [
   "decision_tree",
   "logistic_regression",
 ];
+const THRESHOLD_STORAGE_KEY = "codestruct_flag_threshold";
+const DEFAULT_THRESHOLD = 0.6;
+
+function loadStoredThreshold(): number {
+  try {
+    const raw = window.localStorage.getItem(THRESHOLD_STORAGE_KEY);
+    if (!raw) return DEFAULT_THRESHOLD;
+    const val = Number(raw);
+    if (!Number.isFinite(val)) return DEFAULT_THRESHOLD;
+    return Math.min(0.9, Math.max(0.3, Math.round(val * 20) / 20));
+  } catch {
+    return DEFAULT_THRESHOLD;
+  }
+}
 
 export function App() {
   const [activePage, setActivePage] = useState<PageId>(() =>
@@ -39,6 +53,17 @@ export function App() {
   const [mode, setMode] = useState<InputMode>("paste");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [pastedCode, setPastedCode] = useState<string>("");
+  const [flagThreshold, setFlagThreshold] = useState<number>(() => loadStoredThreshold());
+
+  const handleFlagThresholdChange = (next: number) => {
+    const clamped = Math.min(0.9, Math.max(0.3, Math.round(next * 20) / 20));
+    setFlagThreshold(clamped);
+    try {
+      window.localStorage.setItem(THRESHOLD_STORAGE_KEY, clamped.toFixed(2));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,9 +129,9 @@ export function App() {
 
   const runForModel = async (model: ModelKey): Promise<AnalyzeResponse> => {
     if (mode === "upload" && selectedFile) {
-      return analyzeUploadedFile(selectedFile, model);
+      return analyzeUploadedFile(selectedFile, model, flagThreshold);
     }
-    return analyzePastedCode(pastedCode, model);
+    return analyzePastedCode(pastedCode, model, flagThreshold);
   };
 
   const handleAnalyze = async () => {
@@ -115,7 +140,7 @@ export function App() {
 
     if (mode === "upload") {
       if (!selectedFile) {
-        setError("Please select a .js, .jsx, .ts, or .tsx file before analyzing.");
+        setError("Please select a source code file before analyzing (binary/data/doc files are excluded).");
         return;
       }
     } else if (!pastedCode.trim()) {
@@ -196,6 +221,8 @@ export function App() {
             health={health}
             healthError={healthError}
             initialSnippet={pastedCode}
+            flagThreshold={flagThreshold}
+            onFlagThresholdChange={handleFlagThresholdChange}
             onQuickLaunch={handleQuickLaunch}
             onNavigate={navigateTo}
           />
@@ -203,6 +230,8 @@ export function App() {
           <IdeConnectPage
             health={health}
             healthError={healthError}
+            flagThreshold={flagThreshold}
+            onFlagThresholdChange={handleFlagThresholdChange}
             onNavigate={navigateTo}
           />
         ) : (
@@ -234,6 +263,8 @@ export function App() {
                       pastedCode={pastedCode}
                       onPastedCodeChange={setPastedCode}
                       loading={loading}
+                      flagThreshold={flagThreshold}
+                      onFlagThresholdChange={handleFlagThresholdChange}
                       onAnalyze={() => void handleAnalyze()}
                       onClear={handleClearInput}
                       onValidationError={(msg) => setError(msg)}
@@ -265,7 +296,7 @@ export function App() {
                               : `Running ${PAGE_META[activePage].navLabel}…`}
                           </h2>
                           <p className="inspector-copy">
-                            Extracting 15 AST &amp; complexity metrics and scoring trained classifiers.
+                            Extracting 30 SOLID, SDA &amp; AST metrics and scoring trained classifiers.
                           </p>
                         </div>
                       </div>

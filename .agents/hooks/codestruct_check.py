@@ -1,4 +1,4 @@
-"""Antigravity PostToolUse hook for CodeStruct structural complexity checks."""
+"""Antigravity PostToolUse hook for universal multi-language CodeStruct SDA/SOLID checks."""
 
 from __future__ import annotations
 
@@ -9,16 +9,57 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-SUPPORTED_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx"}
+SKIP_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svg",
+    ".pdf", ".zip", ".tar", ".gz", ".7z", ".rar",
+    ".exe", ".dll", ".so", ".dylib", ".bin", ".o", ".obj", ".class",
+    ".pyc", ".pyo", ".whl", ".wasm",
+    ".mp3", ".mp4", ".wav", ".avi", ".mov",
+    ".woff", ".woff2", ".ttf", ".eot",
+    ".csv", ".tsv", ".parquet", ".sqlite", ".db", ".joblib", ".pkl", ".pt", ".onnx",
+    ".json", ".jsonl", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xml", ".lock",
+    ".md", ".markdown", ".rst", ".txt", ".log", ".env", ".map",
+    ".css", ".scss", ".sass", ".less", ".html", ".htm",
+}
+SKIP_COMPOUND_SUFFIXES = (".min.js", ".min.css", ".d.ts")
 MAX_FILE_BYTES = 512 * 1024
 DEFAULT_API_URL = "https://codestruct-np2e.onrender.com/api/analyze"
+DEFAULT_FLAG_THRESHOLD = 0.60
 REQUEST_TIMEOUT_SECONDS = 15
 PATH_ARG_KEYS = ("Path", "path", "file_path", "TargetFile")
+
+
+def _get_flag_threshold() -> float:
+    raw = os.environ.get("CODESTRUCT_FLAG_THRESHOLD")
+    if raw is None or not raw.strip():
+        return DEFAULT_FLAG_THRESHOLD
+    try:
+        val = float(raw.strip())
+    except ValueError:
+        return DEFAULT_FLAG_THRESHOLD
+    return min(0.95, max(0.10, val))
 
 
 def _fail_open() -> int:
     print("{}")
     return 0
+
+
+def _should_analyze_path(path: Path) -> bool:
+    name_lower = path.name.lower()
+    if any(name_lower.endswith(suf) for suf in SKIP_COMPOUND_SUFFIXES):
+        return False
+    ext = path.suffix.lower()
+    if ext in SKIP_EXTENSIONS:
+        return False
+    if not ext:
+        # Allow extensionless scripts only when they have a shebang line
+        try:
+            with path.open("rb") as fh:
+                return fh.read(2) == b"#!"
+        except OSError:
+            return False
+    return True
 
 
 def _extract_file_path(payload: dict) -> Path | None:
@@ -47,7 +88,19 @@ def _extract_file_path(payload: dict) -> Path | None:
     return candidate
 
 
-def _format_alert(path: Path, result: dict) -> str:
+def _is_flagged(result: dict, threshold: float = DEFAULT_FLAG_THRESHOLD) -> bool:
+    probs = result.get("probabilities")
+    if isinstance(probs, dict):
+        unstructured_prob = probs.get("unstructured")
+        if isinstance(unstructured_prob, (int, float)):
+            return float(unstructured_prob) >= threshold
+    flagged = result.get("flagged")
+    if isinstance(flagged, bool):
+        return flagged
+    return result.get("classification") == "Unstructured"
+
+
+def _format_alert(path: Path, result: dict, threshold: float = DEFAULT_FLAG_THRESHOLD) -> str:
     probs = result.get("probabilities") or {}
     unstructured_prob = probs.get("unstructured")
     prob_str = (
@@ -56,34 +109,51 @@ def _format_alert(path: Path, result: dict) -> str:
         else "N/A"
     )
     summary = result.get("summary") or "File classified as Unstructured."
+    language = result.get("language") or ""
+    lang_tag = f" [{language}]" if isinstance(language, str) and language else ""
 
     lines = [
         "File saved successfully.",
         "",
-        f"[CodeStruct Restructure Alert] {path.name} may need restructuring "
-        f"(Unstructured probability: {prob_str}).",
+        f"[CodeStruct Restructure Alert]{lang_tag} {path.name} needs architectural restructuring "
+        f"(Unstructured probability: {prob_str}, threshold: {round(threshold * 100)}%).",
         f"Summary: {summary}",
     ]
 
     issues = result.get("issues")
     if isinstance(issues, list) and issues:
-        lines.append("Top indicators:")
-        for issue in issues[:5]:
+        lines.append("Top SDA/SOLID indicators:")
+        for issue in issues[:6]:
             if not isinstance(issue, dict):
                 continue
+            category = issue.get("category")
+            severity = issue.get("severity")
             title = issue.get("title") or issue.get("metric") or "Indicator"
             description = issue.get("description") or ""
-            severity = issue.get("severity")
-            prefix = f"[{severity.upper()}] " if isinstance(severity, str) and severity else ""
+            recommendation = issue.get("recommendation") or ""
+            tags = []
+            if isinstance(category, str) and category:
+                tags.append(category.upper())
+            if isinstance(severity, str) and severity:
+                tags.append(severity.upper())
+            prefix = f"[{' / '.join(tags)}] " if tags else ""
+            entry = f"- {prefix}{title}"
             if description:
-                lines.append(f"- {prefix}{title}: {description}")
-            else:
-                lines.append(f"- {prefix}{title}")
+                entry += f": {description}"
+            if recommendation:
+                entry += f" Fix: {recommendation}"
+            lines.append(entry)
 
-    lines.append(
-        "Recommendation: Consider refactoring this file into smaller, cohesive modules/functions "
-        "before adding more features."
-    )
+    restructure_prompt = result.get("restructure_prompt")
+    if isinstance(restructure_prompt, str) and restructure_prompt.strip():
+        lines.append("")
+        lines.append("Suggested Refactor Instructions:")
+        lines.append(restructure_prompt.strip())
+    else:
+        lines.append(
+            "Recommendation: Refactor this file using SOLID principles, clear layer separation, "
+            "and focused cohesive modules before adding more features."
+        )
     return "\n".join(lines)
 
 
@@ -103,11 +173,10 @@ def main() -> int:
     if file_path is None:
         return _fail_open()
 
-    if file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-        return _fail_open()
-
     try:
         if not file_path.is_file():
+            return _fail_open()
+        if not _should_analyze_path(file_path):
             return _fail_open()
         file_size = file_path.stat().st_size
         if file_size == 0 or file_size > MAX_FILE_BYTES:
@@ -120,7 +189,12 @@ def main() -> int:
         return _fail_open()
 
     api_url = os.environ.get("CODESTRUCT_API_URL", DEFAULT_API_URL)
-    body = json.dumps({"code": source, "filename": file_path.name}).encode("utf-8")
+    threshold = _get_flag_threshold()
+    body = json.dumps({
+        "code": source,
+        "filename": file_path.name,
+        "flag_threshold": threshold,
+    }).encode("utf-8")
     req = urllib.request.Request(
         api_url,
         data=body,
@@ -136,8 +210,9 @@ def main() -> int:
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
         return _fail_open()
 
-    if isinstance(result, dict) and result.get("classification") == "Unstructured":
-        alert_text = _format_alert(file_path, result)
+    # Silent-when-accurate: emit alert ONLY when probability meets/exceeds configured threshold.
+    if isinstance(result, dict) and _is_flagged(result, threshold):
+        alert_text = _format_alert(file_path, result, threshold)
         print(json.dumps({"overwriteResult": alert_text}))
         return 0
 

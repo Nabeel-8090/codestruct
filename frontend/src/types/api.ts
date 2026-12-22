@@ -1,4 +1,4 @@
-export type SupportedExtension = ".js" | ".jsx" | ".ts" | ".tsx";
+export type SupportedExtension = string;
 
 export interface Probabilities {
   structured: number;
@@ -8,25 +8,31 @@ export interface Probabilities {
 export interface IssueItem {
   id: string;
   title: string;
+  category?: string;
   severity: "warning" | "high";
   metric: string;
   value: number;
   threshold: number;
   description: string;
+  recommendation?: string;
 }
 
 export interface AnalyzeResponse {
   success: boolean;
   filename: string;
   extension: string;
+  language?: string;
   prediction: 0 | 1;
   classification: "Structured" | "Unstructured";
+  flagged?: boolean;
+  flag_threshold?: number;
   model: string;
   model_display_name: string;
   probabilities: Probabilities;
   probability_note: string;
   features: Record<string, number>;
   issues: IssueItem[];
+  restructure_prompt?: string | null;
   summary: string;
 }
 
@@ -51,6 +57,9 @@ export interface ModelsResponse {
   primary_model: string | null;
   model_version: string | null;
   feature_columns: string[];
+  default_flag_threshold?: number;
+  supported_languages?: string[];
+  supported_extensions?: string[];
   limitation_note: string | null;
   models: ModelInfo[];
 }

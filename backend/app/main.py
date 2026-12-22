@@ -27,8 +27,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="CodeStruct API",
-    description="Software metric extraction and ML classification API for JS/JSX/TS/TSX source files.",
-    version="1.0.0",
+    description="Universal multi-language SDA/SOLID static metric extraction and ML classification API (45+ languages).",
+    version="3.0.0",
     lifespan=lifespan,
 )
 

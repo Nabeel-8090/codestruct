@@ -1,0 +1,993 @@
+{
+  "total_files": 32,
+  "primary_model": "random_forest",
+  "models": {
+    "decision_tree": {
+      "accuracy": 0.9688,
+      "precision": 1.0,
+      "recall": 0.9412,
+      "f1": 0.9697,
+      "brier_score": 0.0309,
+      "false_flag_rate": 0.0588,
+      "at_default_threshold": {
+        "threshold": 0.6,
+        "accuracy": 0.9688,
+        "f1": 0.9697,
+        "correct": 31,
+        "false_flag_rate": 0.0588
+      },
+      "p_unstructured_on_structured": {
+        "min": 0.007,
+        "mean": 0.065,
+        "max": 0.993
+      },
+      "p_unstructured_on_unstructured": {
+        "min": 0.993,
+        "mean": 0.993,
+        "max": 0.993
+      },
+      "per_language_accuracy": {
+        "C": "4/4",
+        "C#": "2/2",
+        "C++": "2/2",
+        "Go": "2/2",
+        "Java": "2/2",
+        "JavaScript": "2/2",
+        "PHP": "2/2",
+        "Python": "6/6",
+        "Ruby": "2/2",
+        "Rust": "2/2",
+        "TSX": "4/4",
+        "TypeScript": "1/2"
+      },
+      "files": [
+        {
+          "file": "bench/structured/cache_builder.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/event_bus.rb",
+          "language": "Ruby",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/http_router.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_repository.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/NotificationService.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/order_service.cpp",
+          "language": "C++",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/OrderProcessor.php",
+          "language": "PHP",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/payment_strategy.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/pricing_engine.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ReportExporter.cs",
+          "language": "C#",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ring_buffer.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/user_handler.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_order_manager.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_processor.rs",
+          "language": "Rust",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodUserController.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/legacy_checkout_monolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/LegacyBillingManager.cs",
+          "language": "C#",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/mega_service.rb",
+          "language": "Ruby",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/MegaGameEngine.cpp",
+          "language": "C++",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/monolith_handler.go",
+          "language": "Go",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_dashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_sensor_driver.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/SpaghettiController.php",
+          "language": "PHP",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "testing/DashboardPage.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "testing/dashboard/OverviewSection.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "testing/UnstructuredDemo.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": false
+        },
+        {
+          "file": "backend/app/services/model_service.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "backend/app/schemas/analysis.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.007,
+          "p_structured": 0.993,
+          "correct": true
+        },
+        {
+          "file": "testing/CreativeDashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "experiment/messy_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        },
+        {
+          "file": "experiment/unstructured_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.993,
+          "p_structured": 0.007,
+          "correct": true
+        }
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.9688,
+      "precision": 1.0,
+      "recall": 0.9412,
+      "f1": 0.9697,
+      "brier_score": 0.0852,
+      "false_flag_rate": 0.0588,
+      "at_default_threshold": {
+        "threshold": 0.6,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "correct": 32,
+        "false_flag_rate": 0.0
+      },
+      "p_unstructured_on_structured": {
+        "min": 0.0,
+        "mean": 0.308,
+        "max": 0.5066
+      },
+      "p_unstructured_on_unstructured": {
+        "min": 0.6078,
+        "mean": 0.8202,
+        "max": 1.0
+      },
+      "per_language_accuracy": {
+        "C": "4/4",
+        "C#": "2/2",
+        "C++": "2/2",
+        "Go": "2/2",
+        "Java": "2/2",
+        "JavaScript": "2/2",
+        "PHP": "2/2",
+        "Python": "6/6",
+        "Ruby": "2/2",
+        "Rust": "2/2",
+        "TSX": "4/4",
+        "TypeScript": "1/2"
+      },
+      "files": [
+        {
+          "file": "bench/structured/cache_builder.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.3469,
+          "p_structured": 0.6531,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/event_bus.rb",
+          "language": "Ruby",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.3066,
+          "p_structured": 0.6934,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/http_router.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4232,
+          "p_structured": 0.5768,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_repository.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.209,
+          "p_structured": 0.791,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/NotificationService.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1345,
+          "p_structured": 0.8655,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/order_service.cpp",
+          "language": "C++",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4145,
+          "p_structured": 0.5855,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/OrderProcessor.php",
+          "language": "PHP",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.3879,
+          "p_structured": 0.6121,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/payment_strategy.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.215,
+          "p_structured": 0.785,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/pricing_engine.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.2903,
+          "p_structured": 0.7097,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ReportExporter.cs",
+          "language": "C#",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0306,
+          "p_structured": 0.9694,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ring_buffer.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1348,
+          "p_structured": 0.8652,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/user_handler.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.6477,
+          "p_structured": 0.3523,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_order_manager.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8612,
+          "p_structured": 0.1388,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_processor.rs",
+          "language": "Rust",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.6994,
+          "p_structured": 0.3006,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodUserController.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9074,
+          "p_structured": 0.0926,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/legacy_checkout_monolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8441,
+          "p_structured": 0.1559,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/LegacyBillingManager.cs",
+          "language": "C#",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9613,
+          "p_structured": 0.0387,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/mega_service.rb",
+          "language": "Ruby",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8393,
+          "p_structured": 0.1607,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/MegaGameEngine.cpp",
+          "language": "C++",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.6702,
+          "p_structured": 0.3298,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/monolith_handler.go",
+          "language": "Go",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9124,
+          "p_structured": 0.0876,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_dashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7819,
+          "p_structured": 0.2181,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_sensor_driver.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/SpaghettiController.php",
+          "language": "PHP",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7428,
+          "p_structured": 0.2572,
+          "correct": true
+        },
+        {
+          "file": "testing/DashboardPage.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4474,
+          "p_structured": 0.5526,
+          "correct": true
+        },
+        {
+          "file": "testing/dashboard/OverviewSection.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4031,
+          "p_structured": 0.5969,
+          "correct": true
+        },
+        {
+          "file": "testing/UnstructuredDemo.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 0,
+          "p_unstructured": 0.5066,
+          "p_structured": 0.4934,
+          "correct": false
+        },
+        {
+          "file": "backend/app/services/model_service.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4964,
+          "p_structured": 0.5036,
+          "correct": true
+        },
+        {
+          "file": "backend/app/schemas/analysis.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4894,
+          "p_structured": 0.5106,
+          "correct": true
+        },
+        {
+          "file": "testing/CreativeDashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.6078,
+          "p_structured": 0.3922,
+          "correct": true
+        },
+        {
+          "file": "experiment/messy_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9478,
+          "p_structured": 0.0522,
+          "correct": true
+        },
+        {
+          "file": "experiment/unstructured_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8804,
+          "p_structured": 0.1196,
+          "correct": true
+        }
+      ]
+    },
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "brier_score": 0.0032,
+      "false_flag_rate": 0.0,
+      "at_default_threshold": {
+        "threshold": 0.6,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "correct": 32,
+        "false_flag_rate": 0.0
+      },
+      "p_unstructured_on_structured": {
+        "min": 0.0,
+        "mean": 0.0197,
+        "max": 0.3183
+      },
+      "p_unstructured_on_unstructured": {
+        "min": 0.9994,
+        "mean": 0.9999,
+        "max": 1.0
+      },
+      "per_language_accuracy": {
+        "C": "4/4",
+        "C#": "2/2",
+        "C++": "2/2",
+        "Go": "2/2",
+        "Java": "2/2",
+        "JavaScript": "2/2",
+        "PHP": "2/2",
+        "Python": "6/6",
+        "Ruby": "2/2",
+        "Rust": "2/2",
+        "TSX": "4/4",
+        "TypeScript": "2/2"
+      },
+      "files": [
+        {
+          "file": "bench/structured/cache_builder.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/event_bus.rb",
+          "language": "Ruby",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0003,
+          "p_structured": 0.9997,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/http_router.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_repository.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0002,
+          "p_structured": 0.9998,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/NotificationService.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0007,
+          "p_structured": 0.9993,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/order_service.cpp",
+          "language": "C++",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.01,
+          "p_structured": 0.99,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/OrderProcessor.php",
+          "language": "PHP",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0004,
+          "p_structured": 0.9996,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/payment_strategy.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/pricing_engine.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ReportExporter.cs",
+          "language": "C#",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ring_buffer.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/user_handler.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_order_manager.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_processor.rs",
+          "language": "Rust",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodUserController.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/legacy_checkout_monolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/LegacyBillingManager.cs",
+          "language": "C#",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/mega_service.rb",
+          "language": "Ruby",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/MegaGameEngine.cpp",
+          "language": "C++",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/monolith_handler.go",
+          "language": "Go",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_dashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9994,
+          "p_structured": 0.0006,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_sensor_driver.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/SpaghettiController.php",
+          "language": "PHP",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "testing/DashboardPage.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "testing/dashboard/OverviewSection.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.3183,
+          "p_structured": 0.6817,
+          "correct": true
+        },
+        {
+          "file": "testing/UnstructuredDemo.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0046,
+          "p_structured": 0.9954,
+          "correct": true
+        },
+        {
+          "file": "backend/app/services/model_service.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0005,
+          "p_structured": 0.9995,
+          "correct": true
+        },
+        {
+          "file": "backend/app/schemas/analysis.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "testing/CreativeDashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9997,
+          "p_structured": 0.0003,
+          "correct": true
+        },
+        {
+          "file": "experiment/messy_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "experiment/unstructured_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        }
+      ]
+    }
+  }
+}

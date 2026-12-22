@@ -2,12 +2,15 @@ import { useState, type FormEvent } from "react";
 import type { HealthResponse, ModelInfo } from "../types/api";
 import { PAGE_META, WORKBENCH_PAGES, type PageId } from "../types/routes";
 import { HeroConstellation3D } from "./HeroConstellation3D";
+import { IdeSetupCard } from "./IdeSetupCard";
 
 interface HomePageProps {
   models: ModelInfo[];
   health: HealthResponse | null;
   healthError: boolean;
   initialSnippet: string;
+  flagThreshold: number;
+  onFlagThresholdChange: (next: number) => void;
   onQuickLaunch: (snippet: string, targetPage: PageId) => void;
   onNavigate: (page: PageId) => void;
 }
@@ -22,69 +25,61 @@ export function HomePage({
   health,
   healthError,
   initialSnippet,
+  flagThreshold,
+  onFlagThresholdChange,
   onQuickLaunch,
   onNavigate,
 }: HomePageProps) {
   const [quickInput, setQuickInput] = useState(initialSnippet);
   const isOnline = Boolean(health && health.status === "ok" && !healthError);
+  const primaryModelId = (models.find((m) => m.is_primary)?.name as PageId | undefined) ?? "random_forest";
+  const primaryModelLabel = PAGE_META[primaryModelId]?.navLabel ?? "Primary Model";
 
   const handleQuickSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onQuickLaunch(quickInput, "random_forest");
+    onQuickLaunch(quickInput, primaryModelId);
   };
 
   return (
     <div className="home-canvas">
-      {/* Shop Hero Constellation Stage */}
-      <section className="shop-hero">
-        <div className="hero-constellation-grid">
-          <div className="floating-card card-tilt-left">
-            <div className="floating-card-inner dark">
-              <span className="floating-kicker">15 METRICS</span>
-              <div className="floating-stat">NLOC · CC · LCOM4</div>
-              <span className="floating-meta">Tree-sitter + Lizard AST</span>
+      {/* Main Dashboard Hero: IDE Copy-Paste Setup + Sensitivity Control First */}
+      <section className="dashboard-ide-hero" aria-label="Connect IDE and adjust threshold">
+        <div className="dashboard-hero-head">
+          <div className="dashboard-brand-block">
+            <div className="shop-wordmark dashboard-wordmark">
+              <span>codestruct</span>
+              <span className="wordmark-dot" />
             </div>
+            <p className="dashboard-subtitle">
+              Copy-paste the hook into your IDE to auto-check Python, C/C++, JS/TS, Java, Go, Rust &amp; 40+ languages on every edit — silent when clean, flags only when restructuring is needed.
+            </p>
           </div>
-
-          <div className="hero-center-3d">
-            <HeroConstellation3D />
-          </div>
-
-          <div className="floating-card card-tilt-right">
-            <div className="floating-card-inner">
-              <span className="floating-kicker">API STATUS</span>
-              <div className="floating-stat">
-                {isOnline ? `${health?.models_loaded ?? 3} / 3 Ready` : healthError ? "Offline" : "Connecting"}
-              </div>
-              <span className="floating-meta">.js · .jsx · .ts · .tsx</span>
-            </div>
-          </div>
+          <span className="status-pill" aria-live="polite">
+            <span className={`status-dot ${isOnline ? "" : "offline"}`} aria-hidden="true" />
+            {isOnline ? `API Ready · ${health?.models_loaded ?? 3}/3` : healthError ? "API Offline" : "Connecting…"}
+          </span>
         </div>
 
-        <div className="shop-wordmark">
-          <span>codestruct</span>
-          <span className="wordmark-dot" />
-        </div>
+        <IdeSetupCard
+          flagThreshold={flagThreshold}
+          onFlagThresholdChange={onFlagThresholdChange}
+        />
 
-        <p className="hero-lead">
-          AI code structure classification across JavaScript &amp; TypeScript modules.
-        </p>
-
-        {/* Pill Search / Quick Launch Input with Violet Circular Submit */}
-        <form className="shop-search-pill" onSubmit={handleQuickSubmit}>
+        {/* Quick Manual Test Bar & Model Navigation */}
+        <form className="shop-search-pill dashboard-quick-bar" onSubmit={handleQuickSubmit}>
           <input
             type="text"
             className="shop-search-input"
             value={quickInput}
             onChange={(e) => setQuickInput(e.target.value)}
-            placeholder="Paste a JS/TS snippet or press → to open workbench..."
+            placeholder="Or paste code in any language to test manually in the workbench..."
             aria-label="Quick code input"
           />
           <button
             type="submit"
             className="violet-submit-btn"
-            aria-label="Open Random Forest workbench"
-            title="Launch Random Forest Workbench"
+            aria-label={`Open ${primaryModelLabel} workbench`}
+            title={`Launch ${primaryModelLabel} Workbench`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14" />
@@ -93,16 +88,7 @@ export function HomePage({
           </button>
         </form>
 
-        {/* Category Quick-Access Pills */}
         <div className="category-pills" role="navigation" aria-label="Quick model navigation">
-          <button
-            type="button"
-            className="category-pill category-pill-primary"
-            onClick={() => onNavigate("ide_connect")}
-          >
-            <span className="pill-dot violet" />
-            <span>Connect IDE</span>
-          </button>
           {WORKBENCH_PAGES.map((pageId) => {
             const page = PAGE_META[pageId];
             return (
@@ -112,7 +98,7 @@ export function HomePage({
                 className="category-pill"
                 onClick={() => onNavigate(pageId)}
               >
-                <span className={`pill-dot ${pageId === "random_forest" ? "violet" : ""}`} />
+                <span className={`pill-dot ${pageId === primaryModelId ? "violet" : ""}`} />
                 <span>{page.navLabel}</span>
               </button>
             );
@@ -120,33 +106,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Main Feature: Connect to IDE Banner */}
-      <section className="home-section" aria-label="IDE Integration Feature">
-        <div className="ide-hero-banner">
-          <div className="ide-hero-copy">
-            <div className="ide-hero-badges">
-              <span className="ide-hero-badge accent">Main Feature</span>
-              <span className="ide-hero-badge">Antigravity</span>
-              <span className="ide-hero-badge">Claude Code</span>
-              <span className="ide-hero-badge">Codex</span>
-            </div>
-            <h2 className="ide-hero-heading">Connect CodeStruct directly to your IDE.</h2>
-            <p className="ide-hero-desc">
-              Real-time structural alerts after every file edit—paste one prompt into your agent
-              or copy the local hook snippets, alongside manual browser checks below.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="btn-primary ide-hero-cta"
-            onClick={() => onNavigate("ide_connect")}
-          >
-            Connect Your IDE →
-          </button>
-        </div>
-      </section>
-
-      {/* Model Spotlight Grid (28px cards with 3D hover tilt & dual soft shadow) */}
+      {/* Model Spotlight Grid */}
       <section className="home-section">
         <div className="section-header-row">
           <h2 className="section-heading">Explore Models</h2>
@@ -157,7 +117,7 @@ export function HomePage({
           {WORKBENCH_PAGES.map((pageId) => {
             const page = PAGE_META[pageId];
             const modelInfo = models.find((m) => m.name === pageId);
-            const isFeatured = pageId === "random_forest";
+            const isFeatured = pageId === primaryModelId;
             const f1 = modelInfo?.validation_metrics?.f1;
             const acc = modelInfo?.validation_metrics?.accuracy;
 
@@ -169,7 +129,9 @@ export function HomePage({
                 onClick={() => onNavigate(pageId)}
               >
                 <div className="spotlight-media">
-                  <span className="spotlight-tag">{page.badge}</span>
+                  <span className="spotlight-tag">
+                    {isFeatured ? "Primary Model" : page.badge}
+                  </span>
                   <div className="spotlight-metric">
                     {pageId === "compare"
                       ? "3 Models"
@@ -193,34 +155,38 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Pipeline Capability Band */}
+      {/* Pipeline & Interactive 3D AST Preview */}
       <section className="home-section">
         <div className="section-header-row">
           <h2 className="section-heading">Extraction Pipeline</h2>
-          <span className="section-chevron">15 deterministic metrics ›</span>
+          <span className="section-chevron">30 SDA/SOLID metrics · 56 extensions ›</span>
         </div>
 
         <div className="capability-grid">
           <div className="capability-card">
             <span className="cap-step">01</span>
-            <h3>Tree-sitter AST</h3>
-            <p>Measures class counts, nesting depth, imports, external dependencies, and LCOM4 cohesion.</p>
+            <h3>SOLID &amp; Patterns</h3>
+            <p>Measures SRP, OCP switches, LSP overrides, ISP interfaces, DIP instantiations, and clean GoF/DI patterns.</p>
           </div>
           <div className="capability-card">
             <span className="cap-step">02</span>
-            <h3>Lizard Complexity</h3>
-            <p>Computes non-comment LOC, function count, cyclomatic complexity, lengths, and parameter counts.</p>
+            <h3>Coupling &amp; SoC</h3>
+            <p>Tracks efferent coupling, Law of Demeter chains, global state, LCOM4 cohesion, and mixed architectural layers.</p>
           </div>
           <div className="capability-card">
             <span className="cap-step">03</span>
-            <h3>Duplication Scan</h3>
-            <p>Detects repeated normalized 4-line windows across the module without temporary files.</p>
+            <h3>All Languages</h3>
+            <p>Native AST parsers for 13+ languages plus Lizard fallback so every agent edit is checked accurately.</p>
           </div>
           <div className="capability-card">
             <span className="cap-step">04</span>
-            <h3>Joblib Inference</h3>
-            <p>Applies training-fitted preprocessing and returns class probabilities plus threshold warnings.</p>
+            <h3>Adjustable Sensitivity</h3>
+            <p>Calibrated probabilities stay silent below your threshold and deliver agent-ready refactor prompts above it.</p>
           </div>
+        </div>
+
+        <div className="dashboard-constellation-wrap">
+          <HeroConstellation3D />
         </div>
       </section>
     </div>

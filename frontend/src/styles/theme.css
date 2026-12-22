@@ -1577,6 +1577,58 @@ textarea {
   color: var(--color-ink-black);
 }
 
+.verdict-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.flag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-shop-violet);
+  color: var(--color-pure-white);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.clean-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-canvas-mist);
+  color: var(--color-slate-ink);
+  border: 1px solid var(--color-faint-border);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.issue-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.issue-category-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: rgba(84, 51, 235, 0.1);
+  color: var(--color-shop-violet);
+  white-space: nowrap;
+}
+
 .issue-severity {
   font-size: 11px;
   text-transform: uppercase;
@@ -1595,6 +1647,206 @@ textarea {
   margin: 0 0 6px;
   font-size: 12.5px;
   color: var(--color-muted-gray);
+}
+
+.issue-recommendation {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--color-slate-ink);
+  line-height: 1.4;
+}
+
+.issue-recommendation strong {
+  color: var(--color-shop-violet);
+  font-weight: 600;
+}
+
+.agent-refactor-card {
+  background-color: var(--color-pure-white);
+  box-shadow: var(--shadow-sm-2);
+  border-radius: var(--radius-cards);
+  padding: 16px;
+}
+
+/* Main Dashboard IDE-First Hero & Sensitivity Threshold Controls */
+.dashboard-ide-hero {
+  max-width: 1040px;
+  margin: 0 auto 48px;
+  padding: 36px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dashboard-hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dashboard-brand-block {
+  max-width: 680px;
+}
+
+.dashboard-wordmark {
+  margin: 0 0 8px;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.05;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.dashboard-subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-muted-gray);
+}
+
+.dashboard-quick-bar {
+  max-width: 100%;
+  margin: 4px 0 0;
+}
+
+.dashboard-constellation-wrap {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.ide-wide-wrap {
+  max-width: 960px;
+}
+
+.ide-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ide-auto-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.ide-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ide-cta-row .ide-simple-copy {
+  margin: 0;
+  max-width: 560px;
+  text-align: left;
+}
+
+.ide-card-foot {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.threshold-box {
+  background-color: var(--color-canvas-mist);
+  border: 1px solid var(--color-faint-border);
+  border-radius: var(--radius-pills);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.threshold-box.compact {
+  padding: 12px 14px;
+  margin-bottom: 0;
+  border-radius: var(--radius-lg);
+}
+
+.workbench-threshold-wrap {
+  padding: 0 20px 12px;
+}
+
+.threshold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.threshold-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.threshold-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.threshold-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.threshold-preset-btn {
+  border: 1px solid var(--color-faint-border);
+  background-color: var(--color-pure-white);
+  color: var(--color-slate-ink);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.threshold-preset-btn:hover:not(:disabled) {
+  border-color: var(--color-shop-violet);
+  color: var(--color-shop-violet);
+}
+
+.threshold-preset-btn.active {
+  background-color: var(--color-shop-violet);
+  border-color: var(--color-shop-violet);
+  color: var(--color-pure-white);
+}
+
+.threshold-value-pill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  background-color: rgba(84, 51, 235, 0.12);
+  color: var(--color-shop-violet);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+}
+
+.threshold-slider {
+  width: 100%;
+  accent-color: var(--color-shop-violet);
+  cursor: pointer;
+}
+
+.threshold-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted-gray);
+  line-height: 1.4;
 }
 
 .issue-meta {
@@ -1653,7 +1905,7 @@ textarea {
 
 .ledger-groups {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 

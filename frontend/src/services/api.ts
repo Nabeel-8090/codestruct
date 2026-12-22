@@ -33,11 +33,16 @@ export async function fetchModels(): Promise<ModelsResponse> {
 export async function analyzePastedCode(
   code: string,
   model: string,
+  flagThreshold?: number,
 ): Promise<AnalyzeResponse> {
+  const payload: Record<string, unknown> = { code, model };
+  if (typeof flagThreshold === "number") {
+    payload.flag_threshold = flagThreshold;
+  }
   const res = await fetch(`${API_BASE}/api/analyze`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code, model }),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     throw new Error(await parseErrorMessage(res));
@@ -48,10 +53,14 @@ export async function analyzePastedCode(
 export async function analyzeUploadedFile(
   file: File,
   model: string,
+  flagThreshold?: number,
 ): Promise<AnalyzeResponse> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("model", model);
+  if (typeof flagThreshold === "number") {
+    formData.append("flag_threshold", flagThreshold.toFixed(2));
+  }
 
   const res = await fetch(`${API_BASE}/api/analyze`, {
     method: "POST",

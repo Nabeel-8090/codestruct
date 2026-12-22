@@ -1,4 +1,5 @@
 import type { AnalyzeResponse } from "../types/api";
+import { CopyCodeBlock } from "./CopyCodeBlock";
 import { IssuesPanel } from "./IssuesPanel";
 
 interface ResultsDashboardProps {
@@ -8,6 +9,8 @@ interface ResultsDashboardProps {
 
 export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
   const isStructured = result.prediction === 1;
+  const isFlagged = result.flagged ?? !isStructured;
+  const thresholdPct = Math.round((result.flag_threshold ?? 0.6) * 100);
   const structuredPct = Math.round(result.probabilities.structured * 1000) / 10;
   const unstructuredPct = Math.round(result.probabilities.unstructured * 1000) / 10;
   const dominantPct = isStructured ? structuredPct : unstructuredPct;
@@ -17,14 +20,23 @@ export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
       <section className="verdict-card" aria-label="Prediction verdict">
         <div className="verdict-top">
           <div className="verdict-file">
-            <span className="verdict-ext">{result.extension}</span>
+            <span className="verdict-ext">
+              {result.language ? `${result.language} · ${result.extension}` : result.extension}
+            </span>
             <span className="verdict-filename" title={result.filename}>
               {result.filename}
             </span>
           </div>
-          <button type="button" className="verdict-reset" onClick={onReset}>
-            Reset
-          </button>
+          <div className="verdict-top-actions">
+            {isFlagged ? (
+              <span className="flag-pill">Flag (&ge; {thresholdPct}%)</span>
+            ) : (
+              <span className="clean-pill">No Flag (&lt; {thresholdPct}%)</span>
+            )}
+            <button type="button" className="verdict-reset" onClick={onReset}>
+              Reset
+            </button>
+          </div>
         </div>
 
         <div className="verdict-hero">
@@ -37,7 +49,9 @@ export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
           </div>
         </div>
 
-        <p className="verdict-summary">{result.summary}</p>
+        {isFlagged && result.summary && (
+          <p className="verdict-summary">{result.summary}</p>
+        )}
 
         <div className="verdict-bars">
           <div className="prob-row">
@@ -76,7 +90,19 @@ export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
         <p className="disclaimer-note">{result.probability_note}</p>
       </section>
 
-      <IssuesPanel issues={result.issues} />
+      {isFlagged && <IssuesPanel issues={result.issues} />}
+
+      {isFlagged && result.restructure_prompt && (
+        <section className="agent-refactor-card" aria-label="Prompt for your coding agent">
+          <CopyCodeBlock
+            title="Prompt for Your Coding Agent"
+            badge="Ready to Paste"
+            copyLabel="Copy Prompt"
+            code={result.restructure_prompt}
+            maxHeight={220}
+          />
+        </section>
+      )}
     </div>
   );
 }

@@ -29,18 +29,18 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "CodeStruct Platform",
     headline: "Discover code structure.",
     description:
-      "Interactive 3D metric constellation and multi-model ML classification for JavaScript, JSX, TypeScript, and TSX.",
+      "Interactive 3D metric constellation and multi-model ML classification across 30 SOLID, SDA, and design-pattern metrics.",
     ctaLabel: "Open Workbench",
-    preprocessingNote: "15 AST, Lizard & cohesion metrics",
+    preprocessingNote: "30 SOLID, SDA, design-pattern & AST metrics",
   },
   random_forest: {
     id: "random_forest",
     path: "/random-forest",
     navLabel: "Random Forest",
-    badge: "Primary Ensemble",
+    badge: "Ensemble Model",
     headline: "Random Forest",
     description:
-      "100-tree bagging ensemble selected on validation performance, modeling non-linear interactions across all 15 software metrics.",
+      "Bagging tree ensemble capturing non-linear interactions across 30 coupling, cohesion, SOLID, SoC, and design-pattern metrics.",
     ctaLabel: "Analyze with Random Forest",
     preprocessingNote: "SimpleImputer (median) · Unscaled tree features",
   },
@@ -51,7 +51,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "Tree Baseline",
     headline: "Decision Tree",
     description:
-      "Depth-constrained entropy classifier (max depth 4) providing an interpretable single-tree decision boundary baseline.",
+      "Depth-regularized decision tree offering an interpretable single-tree boundary across all 30 SDA & SOLID metrics.",
     ctaLabel: "Analyze with Decision Tree",
     preprocessingNote: "SimpleImputer (median) · Unscaled tree features",
   },
@@ -75,7 +75,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     description:
       "Run your code once across Random Forest, Decision Tree, and Logistic Regression simultaneously to inspect consensus and divergence.",
     ctaLabel: "Compare All 3 Models",
-    preprocessingNote: "Runs all 3 pipelines in parallel on shared 15 features",
+    preprocessingNote: "Runs all 3 pipelines in parallel on shared 30 features",
   },
   ide_connect: {
     id: "ide_connect",
@@ -84,7 +84,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "Main Feature · IDE Hook",
     headline: "Connect to your IDE.",
     description:
-      "Run CodeStruct automatically on every JS/TS edit inside Antigravity, Claude Code, or Codex.",
+      "Stay silent on clean files and flag SOLID/SDA issues automatically on every code edit across all languages inside Antigravity, Claude Code, or Codex.",
     ctaLabel: "Open IDE Setup",
     preprocessingNote: "Zero-dependency Python 3 PostToolUse hook",
   },

@@ -8,7 +8,7 @@ from typing import Any, Mapping
 
 import joblib
 
-from backend.app.core.config import METADATA_PATH, MODELS_DIR
+from backend.app.core.config import DEFAULT_FLAG_THRESHOLD, METADATA_PATH, MODELS_DIR
 from feature_extraction import FEATURE_COLUMNS
 from training.preprocess import features_dict_to_frame
 
@@ -77,6 +77,7 @@ class ModelRegistry:
         self,
         features: Mapping[str, float | int],
         requested_model: str | None = None,
+        flag_threshold: float | None = None,
     ) -> dict[str, Any]:
         if not self.is_ready():
             raise ModelNotReadyError(
@@ -90,9 +91,9 @@ class ModelRegistry:
                 f"Model '{requested_model}' is not available. Available models: {available}."
             )
 
+        threshold = DEFAULT_FLAG_THRESHOLD if flag_threshold is None else float(flag_threshold)
         pipeline = self.pipelines[model_key]
         frame = features_dict_to_frame(features)
-        pred_label = int(pipeline.predict(frame)[0])
 
         if hasattr(pipeline, "predict_proba"):
             probs = pipeline.predict_proba(frame)[0]
@@ -100,7 +101,10 @@ class ModelRegistry:
             prob_map = {int(cls): float(p) for cls, p in zip(classes, probs)}
             prob_unstructured = round(prob_map.get(0, 0.0), 4)
             prob_structured = round(prob_map.get(1, 0.0), 4)
+            is_unstructured = prob_unstructured >= threshold
+            pred_label = 0 if is_unstructured else 1
         else:
+            pred_label = int(pipeline.predict(frame)[0])
             prob_structured = 1.0 if pred_label == 1 else 0.0
             prob_unstructured = 1.0 - prob_structured
 
@@ -110,6 +114,7 @@ class ModelRegistry:
             "model_display_name": model_info.get("display_name", model_key),
             "prediction": pred_label,
             "classification": "Structured" if pred_label == 1 else "Unstructured",
+            "flag_threshold": round(threshold, 4),
             "probabilities": {
                 "structured": prob_structured,
                 "unstructured": prob_unstructured,

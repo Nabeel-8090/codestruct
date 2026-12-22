@@ -20,7 +20,7 @@ from feature_extraction import FEATURE_COLUMNS  # noqa: E402
 
 
 def sanitize_feature_frame(df: pd.DataFrame) -> pd.DataFrame:
-    """Enforce exact 15-feature ordering and clean invalid numeric values."""
+    """Enforce canonical feature ordering and clean invalid numeric values."""
     missing = [col for col in FEATURE_COLUMNS if col not in df.columns]
     if missing:
         raise ValueError(f"Missing required feature columns: {missing}")

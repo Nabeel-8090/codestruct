@@ -46,15 +46,18 @@ def evaluate_models() -> dict[str, Any]:
         pipeline = joblib.load(model_path)
         loaded_models[model_key] = pipeline
         val_preds = pipeline.predict(X_val)
-        validation_results[model_key] = compute_metrics(y_val, val_preds)
+        val_proba = pipeline.predict_proba(X_val)[:, 1] if hasattr(pipeline, "predict_proba") else None
+        validation_results[model_key] = compute_metrics(y_val, val_preds, val_proba)
 
     primary_pipeline = loaded_models[primary_model]
     test_preds = primary_pipeline.predict(X_test)
-    primary_test_metrics = compute_metrics(y_test, test_preds)
+    test_proba = primary_pipeline.predict_proba(X_test)[:, 1] if hasattr(primary_pipeline, "predict_proba") else None
+    primary_test_metrics = compute_metrics(y_test, test_preds, test_proba)
 
     results = {
         "model_version": metadata["model_version"],
         "primary_model": primary_model,
+        "validation_split_size": int(len(val_df)),
         "validation_comparison": validation_results,
         "test_evaluation": {
             "model": primary_model,
@@ -70,7 +73,7 @@ def evaluate_models() -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = evaluate_models()
-    print("Validation Comparison (n=30):")
+    print(f"Validation Comparison (n={report['validation_split_size']}):")
     for model_key, m in report["validation_comparison"].items():
         print(
             f"  {model_key:20s} | acc={m['accuracy']:.4f} prec={m['precision']:.4f} "
