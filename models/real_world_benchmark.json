@@ -1,373 +1,47 @@
 {
-  "total_files": 32,
+  "total_files": 42,
   "primary_model": "random_forest",
   "models": {
     "decision_tree": {
-      "accuracy": 0.9688,
-      "precision": 1.0,
-      "recall": 0.9412,
-      "f1": 0.9697,
-      "brier_score": 0.0309,
-      "false_flag_rate": 0.0588,
+      "accuracy": 0.8333,
+      "precision": 0.8077,
+      "recall": 0.913,
+      "f1": 0.8571,
+      "brier_score": 0.15,
+      "log_loss": 1.7906,
+      "ece": 0.1528,
+      "separation_margin": 0.6637,
+      "false_flag_rate": 0.087,
       "at_default_threshold": {
         "threshold": 0.6,
-        "accuracy": 0.9688,
-        "f1": 0.9697,
-        "correct": 31,
-        "false_flag_rate": 0.0588
+        "accuracy": 0.8571,
+        "f1": 0.88,
+        "correct": 36,
+        "false_flag_rate": 0.0435
       },
       "p_unstructured_on_structured": {
-        "min": 0.007,
-        "mean": 0.065,
-        "max": 0.993
+        "min": 0.0056,
+        "mean": 0.0727,
+        "max": 1.0
       },
       "p_unstructured_on_unstructured": {
-        "min": 0.993,
-        "mean": 0.993,
-        "max": 0.993
-      },
-      "per_language_accuracy": {
-        "C": "4/4",
-        "C#": "2/2",
-        "C++": "2/2",
-        "Go": "2/2",
-        "Java": "2/2",
-        "JavaScript": "2/2",
-        "PHP": "2/2",
-        "Python": "6/6",
-        "Ruby": "2/2",
-        "Rust": "2/2",
-        "TSX": "4/4",
-        "TypeScript": "1/2"
-      },
-      "files": [
-        {
-          "file": "bench/structured/cache_builder.rs",
-          "language": "Rust",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/event_bus.rb",
-          "language": "Ruby",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/http_router.c",
-          "language": "C",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/invoice_repository.py",
-          "language": "Python",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/NotificationService.java",
-          "language": "Java",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/order_service.cpp",
-          "language": "C++",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/OrderProcessor.php",
-          "language": "PHP",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/payment_strategy.py",
-          "language": "Python",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/pricing_engine.ts",
-          "language": "TypeScript",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/ReportExporter.cs",
-          "language": "C#",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/ring_buffer.c",
-          "language": "C",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/structured/user_handler.go",
-          "language": "Go",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
-          "language": "Python",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/god_order_manager.c",
-          "language": "C",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/god_processor.rs",
-          "language": "Rust",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/GodUserController.java",
-          "language": "Java",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/legacy_checkout_monolith.py",
-          "language": "Python",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/LegacyBillingManager.cs",
-          "language": "C#",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/mega_service.rb",
-          "language": "Ruby",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/MegaGameEngine.cpp",
-          "language": "C++",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/monolith_handler.go",
-          "language": "Go",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/spaghetti_dashboard.tsx",
-          "language": "TSX",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/spaghetti_sensor_driver.c",
-          "language": "C",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "bench/unstructured/SpaghettiController.php",
-          "language": "PHP",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "testing/DashboardPage.tsx",
-          "language": "TSX",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "testing/dashboard/OverviewSection.tsx",
-          "language": "TSX",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "testing/UnstructuredDemo.ts",
-          "language": "TypeScript",
-          "expected": 1,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": false
-        },
-        {
-          "file": "backend/app/services/model_service.py",
-          "language": "Python",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "backend/app/schemas/analysis.py",
-          "language": "Python",
-          "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.007,
-          "p_structured": 0.993,
-          "correct": true
-        },
-        {
-          "file": "testing/CreativeDashboard.tsx",
-          "language": "TSX",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "experiment/messy_demo.js",
-          "language": "JavaScript",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        },
-        {
-          "file": "experiment/unstructured_demo.js",
-          "language": "JavaScript",
-          "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.993,
-          "p_structured": 0.007,
-          "correct": true
-        }
-      ]
-    },
-    "random_forest": {
-      "accuracy": 0.9688,
-      "precision": 1.0,
-      "recall": 0.9412,
-      "f1": 0.9697,
-      "brier_score": 0.0852,
-      "false_flag_rate": 0.0588,
-      "at_default_threshold": {
-        "threshold": 0.6,
-        "accuracy": 1.0,
-        "f1": 1.0,
-        "correct": 32,
-        "false_flag_rate": 0.0
-      },
-      "p_unstructured_on_structured": {
         "min": 0.0,
-        "mean": 0.308,
-        "max": 0.5066
-      },
-      "p_unstructured_on_unstructured": {
-        "min": 0.6078,
-        "mean": 0.8202,
+        "mean": 0.7364,
         "max": 1.0
       },
       "per_language_accuracy": {
         "C": "4/4",
         "C#": "2/2",
         "C++": "2/2",
-        "Go": "2/2",
-        "Java": "2/2",
-        "JavaScript": "2/2",
-        "PHP": "2/2",
-        "Python": "6/6",
+        "Go": "3/3",
+        "Java": "6/6",
+        "JavaScript": "0/2",
+        "PHP": "1/2",
+        "Python": "5/8",
         "Ruby": "2/2",
-        "Rust": "2/2",
-        "TSX": "4/4",
-        "TypeScript": "1/2"
+        "Rust": "3/3",
+        "TSX": "3/4",
+        "TypeScript": "4/4"
       },
       "files": [
         {
@@ -375,8 +49,17 @@
           "language": "Rust",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.3469,
-          "p_structured": 0.6531,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/config_parser.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -384,8 +67,8 @@
           "language": "Ruby",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.3066,
-          "p_structured": 0.6934,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -393,8 +76,17 @@
           "language": "C",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.4232,
-          "p_structured": 0.5768,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_calculator.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -402,8 +94,17 @@
           "language": "Python",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.209,
-          "p_structured": 0.791,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/metrics_window.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -411,8 +112,8 @@
           "language": "Java",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.1345,
-          "p_structured": 0.8655,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -420,8 +121,8 @@
           "language": "C++",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.4145,
-          "p_structured": 0.5855,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -429,8 +130,8 @@
           "language": "PHP",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.3879,
-          "p_structured": 0.6121,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -438,8 +139,8 @@
           "language": "Python",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.215,
-          "p_structured": 0.785,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -447,8 +148,17 @@
           "language": "TypeScript",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.2903,
-          "p_structured": 0.7097,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/rate_limiter.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -456,8 +166,8 @@
           "language": "C#",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0306,
-          "p_structured": 0.9694,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -465,8 +175,26 @@
           "language": "C",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.1348,
-          "p_structured": 0.8652,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/StudentFeeSolid.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/text_sanitizer.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -474,8 +202,17 @@
           "language": "Go",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0,
-          "p_structured": 1.0,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/AccountManagerMonolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -483,8 +220,17 @@
           "language": "Python",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.6477,
-          "p_structured": 0.3523,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/CopyPasteBilling.ts",
+          "language": "TypeScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -492,8 +238,8 @@
           "language": "C",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.8612,
-          "p_structured": 0.1388,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -501,8 +247,17 @@
           "language": "Rust",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.6994,
-          "p_structured": 0.3006,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodBuilderOrderService.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -510,26 +265,26 @@
           "language": "Java",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.9074,
-          "p_structured": 0.0926,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
           "file": "bench/unstructured/legacy_checkout_monolith.py",
           "language": "Python",
           "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.8441,
-          "p_structured": 0.1559,
-          "correct": true
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": false
         },
         {
           "file": "bench/unstructured/LegacyBillingManager.cs",
           "language": "C#",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.9613,
-          "p_structured": 0.0387,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -537,8 +292,8 @@
           "language": "Ruby",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.8393,
-          "p_structured": 0.1607,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -546,8 +301,8 @@
           "language": "C++",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.6702,
-          "p_structured": 0.3298,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -555,8 +310,8 @@
           "language": "Go",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.9124,
-          "p_structured": 0.0876,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -564,8 +319,8 @@
           "language": "TSX",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.7819,
-          "p_structured": 0.2181,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -581,9 +336,18 @@
           "file": "bench/unstructured/SpaghettiController.php",
           "language": "PHP",
           "expected": 0,
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": false
+        },
+        {
+          "file": "bench/unstructured/StudentManagerMonolith.java",
+          "language": "Java",
+          "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.7428,
-          "p_structured": 0.2572,
+          "p_unstructured": 0.986,
+          "p_structured": 0.014,
           "correct": true
         },
         {
@@ -591,8 +355,8 @@
           "language": "TSX",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.4474,
-          "p_structured": 0.5526,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
@@ -600,103 +364,106 @@
           "language": "TSX",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.4031,
-          "p_structured": 0.5969,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
           "correct": true
         },
         {
           "file": "testing/UnstructuredDemo.ts",
           "language": "TypeScript",
           "expected": 1,
-          "predicted": 0,
-          "p_unstructured": 0.5066,
-          "p_structured": 0.4934,
-          "correct": false
+          "predicted": 1,
+          "p_unstructured": 0.0056,
+          "p_structured": 0.9944,
+          "correct": true
         },
         {
           "file": "backend/app/services/model_service.py",
           "language": "Python",
           "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.4964,
-          "p_structured": 0.5036,
-          "correct": true
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": false
         },
         {
           "file": "backend/app/schemas/analysis.py",
           "language": "Python",
           "expected": 1,
-          "predicted": 1,
-          "p_unstructured": 0.4894,
-          "p_structured": 0.5106,
-          "correct": true
+          "predicted": 0,
+          "p_unstructured": 0.5556,
+          "p_structured": 0.4444,
+          "correct": false
         },
         {
           "file": "testing/CreativeDashboard.tsx",
           "language": "TSX",
           "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.6078,
-          "p_structured": 0.3922,
-          "correct": true
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": false
         },
         {
           "file": "experiment/messy_demo.js",
           "language": "JavaScript",
           "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.9478,
-          "p_structured": 0.0522,
-          "correct": true
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": false
         },
         {
           "file": "experiment/unstructured_demo.js",
           "language": "JavaScript",
           "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.8804,
-          "p_structured": 0.1196,
-          "correct": true
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": false
         }
       ]
     },
-    "logistic_regression": {
+    "random_forest": {
       "accuracy": 1.0,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "brier_score": 0.0032,
+      "brier_score": 0.0328,
+      "log_loss": 0.1537,
+      "ece": 0.1329,
+      "separation_margin": 0.7303,
       "false_flag_rate": 0.0,
       "at_default_threshold": {
         "threshold": 0.6,
-        "accuracy": 1.0,
-        "f1": 1.0,
-        "correct": 32,
+        "accuracy": 0.9762,
+        "f1": 0.9787,
+        "correct": 41,
         "false_flag_rate": 0.0
       },
       "p_unstructured_on_structured": {
         "min": 0.0,
-        "mean": 0.0197,
-        "max": 0.3183
+        "mean": 0.1148,
+        "max": 0.4049
       },
       "p_unstructured_on_unstructured": {
-        "min": 0.9994,
-        "mean": 0.9999,
+        "min": 0.5777,
+        "mean": 0.8451,
         "max": 1.0
       },
       "per_language_accuracy": {
         "C": "4/4",
         "C#": "2/2",
         "C++": "2/2",
-        "Go": "2/2",
-        "Java": "2/2",
+        "Go": "3/3",
+        "Java": "6/6",
         "JavaScript": "2/2",
         "PHP": "2/2",
-        "Python": "6/6",
+        "Python": "8/8",
         "Ruby": "2/2",
-        "Rust": "2/2",
+        "Rust": "3/3",
         "TSX": "4/4",
-        "TypeScript": "2/2"
+        "TypeScript": "4/4"
       },
       "files": [
         {
@@ -704,8 +471,17 @@
           "language": "Rust",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0,
-          "p_structured": 1.0,
+          "p_unstructured": 0.0603,
+          "p_structured": 0.9397,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/config_parser.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1714,
+          "p_structured": 0.8286,
           "correct": true
         },
         {
@@ -713,8 +489,8 @@
           "language": "Ruby",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0003,
-          "p_structured": 0.9997,
+          "p_unstructured": 0.0706,
+          "p_structured": 0.9294,
           "correct": true
         },
         {
@@ -722,8 +498,17 @@
           "language": "C",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0,
-          "p_structured": 1.0,
+          "p_unstructured": 0.1612,
+          "p_structured": 0.8388,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_calculator.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.085,
+          "p_structured": 0.915,
           "correct": true
         },
         {
@@ -731,8 +516,17 @@
           "language": "Python",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0002,
-          "p_structured": 0.9998,
+          "p_unstructured": 0.045,
+          "p_structured": 0.955,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/metrics_window.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.035,
+          "p_structured": 0.965,
           "correct": true
         },
         {
@@ -740,13 +534,58 @@
           "language": "Java",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0007,
-          "p_structured": 0.9993,
+          "p_unstructured": 0.0608,
+          "p_structured": 0.9392,
           "correct": true
         },
         {
           "file": "bench/structured/order_service.cpp",
           "language": "C++",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.06,
+          "p_structured": 0.94,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/OrderProcessor.php",
+          "language": "PHP",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1731,
+          "p_structured": 0.8269,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/payment_strategy.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/pricing_engine.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.025,
+          "p_structured": 0.975,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/rate_limiter.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1992,
+          "p_structured": 0.8008,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/ReportExporter.cs",
+          "language": "C#",
           "expected": 1,
           "predicted": 1,
           "p_unstructured": 0.01,
@@ -754,12 +593,389 @@
           "correct": true
         },
         {
+          "file": "bench/structured/ring_buffer.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.01,
+          "p_structured": 0.99,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/StudentFeeSolid.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0158,
+          "p_structured": 0.9842,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/text_sanitizer.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1416,
+          "p_structured": 0.8584,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/user_handler.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/AccountManagerMonolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9495,
+          "p_structured": 0.0505,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7082,
+          "p_structured": 0.2918,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/CopyPasteBilling.ts",
+          "language": "TypeScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7174,
+          "p_structured": 0.2826,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_order_manager.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9585,
+          "p_structured": 0.0415,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/god_processor.rs",
+          "language": "Rust",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9579,
+          "p_structured": 0.0421,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodBuilderOrderService.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodUserController.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9895,
+          "p_structured": 0.0105,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/legacy_checkout_monolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7008,
+          "p_structured": 0.2992,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/LegacyBillingManager.cs",
+          "language": "C#",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9888,
+          "p_structured": 0.0112,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/mega_service.rb",
+          "language": "Ruby",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8176,
+          "p_structured": 0.1824,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/MegaGameEngine.cpp",
+          "language": "C++",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7722,
+          "p_structured": 0.2278,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/monolith_handler.go",
+          "language": "Go",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9888,
+          "p_structured": 0.0112,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_dashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7511,
+          "p_structured": 0.2489,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/spaghetti_sensor_driver.c",
+          "language": "C",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9896,
+          "p_structured": 0.0104,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/SpaghettiController.php",
+          "language": "PHP",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7894,
+          "p_structured": 0.2106,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/StudentManagerMonolith.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.985,
+          "p_structured": 0.015,
+          "correct": true
+        },
+        {
+          "file": "testing/DashboardPage.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.2462,
+          "p_structured": 0.7538,
+          "correct": true
+        },
+        {
+          "file": "testing/dashboard/OverviewSection.tsx",
+          "language": "TSX",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1565,
+          "p_structured": 0.8435,
+          "correct": true
+        },
+        {
+          "file": "testing/UnstructuredDemo.ts",
+          "language": "TypeScript",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.1451,
+          "p_structured": 0.8549,
+          "correct": true
+        },
+        {
+          "file": "backend/app/services/model_service.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.4049,
+          "p_structured": 0.5951,
+          "correct": true
+        },
+        {
+          "file": "backend/app/schemas/analysis.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.3634,
+          "p_structured": 0.6366,
+          "correct": true
+        },
+        {
+          "file": "testing/CreativeDashboard.tsx",
+          "language": "TSX",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.5777,
+          "p_structured": 0.4223,
+          "correct": true
+        },
+        {
+          "file": "experiment/messy_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.6849,
+          "p_structured": 0.3151,
+          "correct": true
+        },
+        {
+          "file": "experiment/unstructured_demo.js",
+          "language": "JavaScript",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.7303,
+          "p_structured": 0.2697,
+          "correct": true
+        }
+      ]
+    },
+    "logistic_regression": {
+      "accuracy": 0.9524,
+      "precision": 0.92,
+      "recall": 1.0,
+      "f1": 0.9583,
+      "brier_score": 0.0341,
+      "log_loss": 0.3596,
+      "ece": 0.0443,
+      "separation_margin": 0.8997,
+      "false_flag_rate": 0.0,
+      "at_default_threshold": {
+        "threshold": 0.6,
+        "accuracy": 0.9524,
+        "f1": 0.9583,
+        "correct": 40,
+        "false_flag_rate": 0.0
+      },
+      "p_unstructured_on_structured": {
+        "min": 0.0,
+        "mean": 0.0011,
+        "max": 0.0127
+      },
+      "p_unstructured_on_unstructured": {
+        "min": 0.0,
+        "mean": 0.9008,
+        "max": 1.0
+      },
+      "per_language_accuracy": {
+        "C": "4/4",
+        "C#": "2/2",
+        "C++": "2/2",
+        "Go": "3/3",
+        "Java": "6/6",
+        "JavaScript": "2/2",
+        "PHP": "2/2",
+        "Python": "8/8",
+        "Ruby": "2/2",
+        "Rust": "3/3",
+        "TSX": "3/4",
+        "TypeScript": "3/4"
+      },
+      "files": [
+        {
+          "file": "bench/structured/cache_builder.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/config_parser.go",
+          "language": "Go",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/event_bus.rb",
+          "language": "Ruby",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.002,
+          "p_structured": 0.998,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/http_router.c",
+          "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_calculator.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0001,
+          "p_structured": 0.9999,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/invoice_repository.py",
+          "language": "Python",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0001,
+          "p_structured": 0.9999,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/metrics_window.rs",
+          "language": "Rust",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0003,
+          "p_structured": 0.9997,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/NotificationService.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0127,
+          "p_structured": 0.9873,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/order_service.cpp",
+          "language": "C++",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0029,
+          "p_structured": 0.9971,
+          "correct": true
+        },
+        {
           "file": "bench/structured/OrderProcessor.php",
           "language": "PHP",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0004,
-          "p_structured": 0.9996,
+          "p_unstructured": 0.0052,
+          "p_structured": 0.9948,
           "correct": true
         },
         {
@@ -781,8 +997,8 @@
           "correct": true
         },
         {
-          "file": "bench/structured/ReportExporter.cs",
-          "language": "C#",
+          "file": "bench/structured/rate_limiter.ts",
+          "language": "TypeScript",
           "expected": 1,
           "predicted": 1,
           "p_unstructured": 0.0,
@@ -790,8 +1006,35 @@
           "correct": true
         },
         {
+          "file": "bench/structured/ReportExporter.cs",
+          "language": "C#",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0004,
+          "p_structured": 0.9996,
+          "correct": true
+        },
+        {
           "file": "bench/structured/ring_buffer.c",
           "language": "C",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/StudentFeeSolid.java",
+          "language": "Java",
+          "expected": 1,
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": true
+        },
+        {
+          "file": "bench/structured/text_sanitizer.py",
+          "language": "Python",
           "expected": 1,
           "predicted": 1,
           "p_unstructured": 0.0,
@@ -808,13 +1051,31 @@
           "correct": true
         },
         {
+          "file": "bench/unstructured/AccountManagerMonolith.py",
+          "language": "Python",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.9338,
+          "p_structured": 0.0662,
+          "correct": true
+        },
+        {
           "file": "bench/unstructured/broken_shapes_lsp_ocp.py",
           "language": "Python",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 1.0,
-          "p_structured": 0.0,
+          "p_unstructured": 0.9999,
+          "p_structured": 0.0001,
           "correct": true
+        },
+        {
+          "file": "bench/unstructured/CopyPasteBilling.ts",
+          "language": "TypeScript",
+          "expected": 0,
+          "predicted": 1,
+          "p_unstructured": 0.377,
+          "p_structured": 0.623,
+          "correct": false
         },
         {
           "file": "bench/unstructured/god_order_manager.c",
@@ -828,6 +1089,15 @@
         {
           "file": "bench/unstructured/god_processor.rs",
           "language": "Rust",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/GodBuilderOrderService.java",
+          "language": "Java",
           "expected": 0,
           "predicted": 0,
           "p_unstructured": 1.0,
@@ -893,8 +1163,8 @@
           "language": "TSX",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 0.9994,
-          "p_structured": 0.0006,
+          "p_unstructured": 1.0,
+          "p_structured": 0.0,
           "correct": true
         },
         {
@@ -902,8 +1172,8 @@
           "language": "C",
           "expected": 0,
           "predicted": 0,
-          "p_unstructured": 1.0,
-          "p_structured": 0.0,
+          "p_unstructured": 0.9998,
+          "p_structured": 0.0002,
           "correct": true
         },
         {
@@ -913,6 +1183,15 @@
           "predicted": 0,
           "p_unstructured": 1.0,
           "p_structured": 0.0,
+          "correct": true
+        },
+        {
+          "file": "bench/unstructured/StudentManagerMonolith.java",
+          "language": "Java",
+          "expected": 0,
+          "predicted": 0,
+          "p_unstructured": 0.8054,
+          "p_structured": 0.1946,
           "correct": true
         },
         {
@@ -929,8 +1208,8 @@
           "language": "TSX",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.3183,
-          "p_structured": 0.6817,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
           "correct": true
         },
         {
@@ -938,8 +1217,8 @@
           "language": "TypeScript",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0046,
-          "p_structured": 0.9954,
+          "p_unstructured": 0.0015,
+          "p_structured": 0.9985,
           "correct": true
         },
         {
@@ -947,8 +1226,8 @@
           "language": "Python",
           "expected": 1,
           "predicted": 1,
-          "p_unstructured": 0.0005,
-          "p_structured": 0.9995,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
           "correct": true
         },
         {
@@ -964,10 +1243,10 @@
           "file": "testing/CreativeDashboard.tsx",
           "language": "TSX",
           "expected": 0,
-          "predicted": 0,
-          "p_unstructured": 0.9997,
-          "p_structured": 0.0003,
-          "correct": true
+          "predicted": 1,
+          "p_unstructured": 0.0,
+          "p_structured": 1.0,
+          "correct": false
         },
         {
           "file": "experiment/messy_demo.js",

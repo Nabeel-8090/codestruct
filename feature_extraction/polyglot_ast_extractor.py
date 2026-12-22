@@ -24,6 +24,8 @@ from .constants import (
 )
 from .generic_extractor import extract_generic_metrics
 
+COMPOSITION_ROOT_RE = re.compile(r"^(?:main|bootstrap|configure|setup|wire|init_app|run_app)$", re.IGNORECASE)
+
 
 @dataclass(frozen=True)
 class LangProfile:
@@ -560,17 +562,19 @@ def _dip_count(root, source: str, family: str, profile: LangProfile) -> int:
             cname = m.group(1)
             if cname in profile.builtin_types:
                 continue
-            # Factory exception
+            # Factory & composition-root exceptions (e.g. create*, bootstrap, main)
             cur = n.parent
-            in_factory = False
+            in_exempt_fn = False
             while cur is not None:
                 if cur.type in profile.function_nodes:
                     nm_node = cur.child_by_field_name("name") or cur.child_by_field_name("declarator")
-                    if nm_node is not None and FACTORY_NAME_RE.search(_text(nm_node)):
-                        in_factory = True
+                    if nm_node is not None:
+                        fn_name = _text(nm_node)
+                        if FACTORY_NAME_RE.search(fn_name) or COMPOSITION_ROOT_RE.search(fn_name):
+                            in_exempt_fn = True
                     break
                 cur = cur.parent
-            if not in_factory:
+            if not in_exempt_fn:
                 count += 1
     return count
 
@@ -631,6 +635,15 @@ def _di_and_patterns(
     elif family in ("java", "csharp", "php"):
         contracts += len(re.findall(r"\bimplements\s+\w+|\b:\s*I[A-Z]\w+", source))
         di_injections += len(re.findall(r"\bprivate\s+(?:final\s+|readonly\s+)?[A-Z]\w*\s+\w+;", source))
+        # Also detect package-private / public constructor DI parameters (e.g. StudentManager(FeeCalculator calc))
+        for n in _walk(root):
+            if n.type == "constructor_declaration" or (family == "php" and n.type == "method_declaration" and "__construct" in _text(n)[:60]):
+                params_node = n.child_by_field_name("parameters")
+                if params_node is not None:
+                    param_text = _text(params_node)
+                    for m in re.finditer(r"\b([A-Z][A-Za-z0-9_]*)\s+\$?\w+", param_text):
+                        if m.group(1) not in profile.builtin_types:
+                            di_injections += 1
     elif family == "ruby":
         di_injections += len(re.findall(r"def\s+initialize\([^)]+\)", source))
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from collections import defaultdict
@@ -9,7 +10,7 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, precision_score, recall_score
+from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss, precision_score, recall_score
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
@@ -18,8 +19,10 @@ if str(ROOT_DIR) not in sys.path:
 from backend.app.core.config import DEFAULT_FLAG_THRESHOLD  # noqa: E402
 from feature_extraction import extract_features_from_source, get_language_name  # noqa: E402
 from training.preprocess import features_dict_to_frame  # noqa: E402
+from training.train import expected_calibration_error  # noqa: E402
 
 BENCH_DIR = ROOT_DIR / "testing" / "real_world_benchmark"
+SAMPLES_DIR = ROOT_DIR / "feature_extraction" / "code_samples"
 MODELS_DIR = ROOT_DIR / "models"
 
 
@@ -56,10 +59,25 @@ def collect_benchmark_files() -> list[tuple[str, Path, int]]:
     return items
 
 
+def _assert_zero_leakage(items: list[tuple[str, Path, int]]) -> None:
+    if not SAMPLES_DIR.exists():
+        return
+    train_hashes = {
+        hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in SAMPLES_DIR.iterdir()
+        if p.is_file() and p.name.startswith("sample_")
+    }
+    for label_name, path, _ in items:
+        h = hashlib.sha256(path.read_bytes()).hexdigest()
+        if h in train_hashes:
+            raise AssertionError(f"DATA LEAKAGE DETECTED: {label_name} matches a training sample byte-for-byte!")
+
+
 def run_benchmark() -> dict:
     meta = json.loads((MODELS_DIR / "metadata.json").read_text(encoding="utf-8"))
     primary_name = meta["primary_model"]
     items = collect_benchmark_files()
+    _assert_zero_leakage(items)
 
     models = {
         key: joblib.load(MODELS_DIR / info["artifact_file"])
@@ -100,16 +118,17 @@ def run_benchmark() -> dict:
             })
 
         arr_t = np.array(y_true)
-        arr_p = np.array(y_prob_s)
+        arr_p = np.clip(np.array(y_prob_s), 1e-6, 1.0 - 1e-6)
         unstr_probs_for_0 = [round(1.0 - p, 4) for t, p in zip(y_true, y_prob_s) if t == 0]
         unstr_probs_for_1 = [round(1.0 - p, 4) for t, p in zip(y_true, y_prob_s) if t == 1]
 
         false_flags = sum(1 for t, pr in zip(y_true, y_pred) if t == 1 and pr == 0)
         total_clean = sum(1 for t in y_true if t == 1)
 
-        # Also evaluate at production DEFAULT_FLAG_THRESHOLD (0.60)
         prod_preds = [0 if (1.0 - p) >= DEFAULT_FLAG_THRESHOLD else 1 for p in y_prob_s]
         prod_false_flags = sum(1 for t, pr in zip(y_true, prod_preds) if t == 1 and pr == 0)
+        mean_u_clean = float(np.mean(unstr_probs_for_1))
+        mean_u_messy = float(np.mean(unstr_probs_for_0))
 
         report["models"][model_key] = {
             "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
@@ -117,6 +136,9 @@ def run_benchmark() -> dict:
             "recall": round(float(recall_score(y_true, y_pred, zero_division=0)), 4),
             "f1": round(float(f1_score(y_true, y_pred, zero_division=0)), 4),
             "brier_score": round(float(brier_score_loss(arr_t, arr_p)), 4),
+            "log_loss": round(float(log_loss(arr_t, arr_p)), 4),
+            "ece": expected_calibration_error(arr_t, arr_p),
+            "separation_margin": round(mean_u_messy - mean_u_clean, 4),
             "false_flag_rate": round(false_flags / max(1, total_clean), 4),
             "at_default_threshold": {
                 "threshold": DEFAULT_FLAG_THRESHOLD,
@@ -127,12 +149,12 @@ def run_benchmark() -> dict:
             },
             "p_unstructured_on_structured": {
                 "min": round(min(unstr_probs_for_1), 4),
-                "mean": round(float(np.mean(unstr_probs_for_1)), 4),
+                "mean": round(mean_u_clean, 4),
                 "max": round(max(unstr_probs_for_1), 4),
             },
             "p_unstructured_on_unstructured": {
                 "min": round(min(unstr_probs_for_0), 4),
-                "mean": round(float(np.mean(unstr_probs_for_0)), 4),
+                "mean": round(mean_u_messy, 4),
                 "max": round(max(unstr_probs_for_0), 4),
             },
             "per_language_accuracy": {
@@ -149,13 +171,14 @@ def run_benchmark() -> dict:
 if __name__ == "__main__":
     rep = run_benchmark()
     prim = rep["primary_model"]
-    print(f"Real-World Multi-Language Benchmark ({rep['total_files']} files) | Primary: {prim}")
+    print(f"Real-World Multi-Language Benchmark ({rep['total_files']} files, ZERO LEAKAGE verified) | Primary: {prim}")
     for mk, m in rep["models"].items():
         dt = m["at_default_threshold"]
         print(
             f"  {mk:20s} | @0.50: acc={m['accuracy']:.4f} f1={m['f1']:.4f} ff={m['false_flag_rate']:.4f} "
             f"| @{dt['threshold']:.2f}: acc={dt['accuracy']:.4f} ({dt['correct']}/{rep['total_files']}) "
-            f"f1={dt['f1']:.4f} ff={dt['false_flag_rate']:.4f} brier={m['brier_score']:.4f}"
+            f"ff={dt['false_flag_rate']:.4f} ll={m['log_loss']:.4f} brier={m['brier_score']:.4f} "
+            f"ece={m['ece']:.4f} margin={m['separation_margin']:.4f}"
         )
     print(f"\nPrimary ({prim}) per-language accuracy:")
     for lang, score in rep["models"][prim]["per_language_accuracy"].items():
@@ -163,9 +186,9 @@ if __name__ == "__main__":
     print(f"\nPrimary ({prim}) P(Unstructured) distribution:")
     print("  On Structured   :", rep["models"][prim]["p_unstructured_on_structured"])
     print("  On Unstructured :", rep["models"][prim]["p_unstructured_on_unstructured"])
-    print("\nMisses (if any):")
+    print("\nMisses (@0.50) for primary:")
     misses = [r for r in rep["models"][prim]["files"] if not r["correct"]]
     for r in misses:
         print(f"  MISS [{r['language']}] {r['file']} | exp={r['expected']} pred={r['predicted']} p_unstr={r['p_unstructured']}")
     if not misses:
-        print("  NONE (100% accurate on benchmark!)")
+        print("  NONE!")

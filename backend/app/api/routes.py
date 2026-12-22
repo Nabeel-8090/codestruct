@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
+import threading
+from collections import OrderedDict
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request, status
@@ -41,6 +45,26 @@ PROBABILITY_NOTE = (
     "Calibrated model-estimated class probabilities derived from 30 static SDA/SOLID features; "
     "these reflect empirical score distribution rather than absolute guarantees."
 )
+
+_CACHE_MAX_SIZE = 256
+_RESPONSE_CACHE: OrderedDict[tuple[str, str, str, float, str], AnalyzeResponse] = OrderedDict()
+_CACHE_LOCK = threading.Lock()
+
+
+def _cache_get(key: tuple[str, str, str, float, str]) -> AnalyzeResponse | None:
+    with _CACHE_LOCK:
+        hit = _RESPONSE_CACHE.get(key)
+        if hit is not None:
+            _RESPONSE_CACHE.move_to_end(key)
+        return hit
+
+
+def _cache_put(key: tuple[str, str, str, float, str], value: AnalyzeResponse) -> None:
+    with _CACHE_LOCK:
+        _RESPONSE_CACHE[key] = value
+        _RESPONSE_CACHE.move_to_end(key)
+        while len(_RESPONSE_CACHE) > _CACHE_MAX_SIZE:
+            _RESPONSE_CACHE.popitem(last=False)
 
 
 def _validate_extension(filename: str) -> str:
@@ -87,7 +111,7 @@ def _parse_flag_threshold(raw: object) -> float | None:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="flag_threshold must be a numeric value between 0.10 and 0.95.",
         ) from exc
-    if value < MIN_FLAG_THRESHOLD or value > MAX_FLAG_THRESHOLD:
+    if not math.isfinite(value) or value < MIN_FLAG_THRESHOLD or value > MAX_FLAG_THRESHOLD:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"flag_threshold must be between {MIN_FLAG_THRESHOLD:.2f} and {MAX_FLAG_THRESHOLD:.2f}.",
@@ -128,6 +152,19 @@ def _run_analysis(
         display_filename = f"pasted_code{ext}"
 
     language = get_language_name(ext)
+    effective_model = (requested_model or model_registry.primary_model() or "").strip()
+    effective_thresh = round(float(flag_threshold if flag_threshold is not None else DEFAULT_FLAG_THRESHOLD), 3)
+    model_ver = str(model_registry.metadata.get("model_version") or "unknown")
+    cache_key = (
+        hashlib.sha256(source.encode("utf-8", errors="replace")).hexdigest(),
+        ext,
+        effective_model,
+        effective_thresh,
+        model_ver,
+    )
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached.model_copy(update={"filename": display_filename})
 
     try:
         features = extract_features_from_source(source, ext)
@@ -166,7 +203,7 @@ def _run_analysis(
         restructure_prompt = None
         summary = ""
 
-    return AnalyzeResponse(
+    response = AnalyzeResponse(
         success=True,
         filename=display_filename,
         extension=ext,
@@ -184,6 +221,8 @@ def _run_analysis(
         restructure_prompt=restructure_prompt,
         summary=summary,
     )
+    _cache_put(cache_key, response)
+    return response
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -194,6 +233,7 @@ def health_check() -> HealthResponse:
         models_loaded=len(available),
         available_models=available,
         primary_model=model_registry.primary_model(),
+        model_version=model_registry.metadata.get("model_version"),
     )
 
 

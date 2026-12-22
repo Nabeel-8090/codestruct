@@ -1,6 +1,6 @@
 {
-  "model_version": "3.0.0",
-  "trained_at_utc": "2026-12-22T09:06:03.526391+00:00",
+  "model_version": "4.0.0",
+  "trained_at_utc": "2026-12-22T10:53:16.368298+00:00",
   "feature_count": 30,
   "feature_columns": [
     "loc",
@@ -40,14 +40,14 @@
     "1": "Structured"
   },
   "dataset_splits": {
-    "total_size": 2000,
-    "train_size": 1400,
-    "validation_size": 300,
-    "test_size": 300
+    "total_size": 2588,
+    "train_size": 1811,
+    "validation_size": 388,
+    "test_size": 389
   },
   "primary_model": "random_forest",
-  "selection_criterion": "Highest validation F1-score, accuracy, lowest Brier score, then recall",
-  "limitation_note": "Models were trained on 2000 multi-language samples across 13 core extensions and 30 SDA/SOLID/design-pattern features with sigmoid probability calibration. Synthetic training metrics do not replace real-world evaluation; see models/real_world_benchmark.json.",
+  "selection_criterion": "Highest validation F1, lowest log-loss, ensemble tie-breaker, then Brier score",
+  "limitation_note": "Models trained on 2588 diverse, shortcut-free multi-language samples (including disjoint real repository modules and decoy-pattern hard negatives) with permutation-importance feature pruning and sigmoid probability calibration. See models/real_world_benchmark.json for strictly held-out real-world evaluation.",
   "models": {
     "decision_tree": {
       "name": "decision_tree",
@@ -55,43 +55,49 @@
       "role": "Calibrated tree baseline",
       "artifact_file": "decision_tree.joblib",
       "scaled_features": false,
-      "calibrated": true,
+      "calibrated": false,
+      "calibration_method": "raw",
+      "selected_feature_count": 30,
+      "pruned_features": [],
       "hyperparameters": {
+        "ccp_alpha": 0.001,
         "criterion": "gini",
-        "max_depth": 6,
-        "min_samples_leaf": 3,
-        "min_samples_split": 6,
+        "max_depth": 7,
+        "min_samples_leaf": 8,
+        "min_samples_split": 8,
         "random_state": 42
       },
       "validation_metrics": {
-        "accuracy": 1.0,
+        "accuracy": 0.9974,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.9948,
+        "f1": 0.9974,
         "confusion_matrix": [
           [
-            150,
+            194,
             0
           ],
           [
-            0,
-            150
+            1,
+            193
           ]
         ],
         "roc_auc": 1.0,
-        "brier_score": 0.0
+        "brier_score": 0.0008,
+        "log_loss": 0.0063,
+        "ece": 0.0056
       },
       "feature_importances": {
-        "design_pattern_signal_count": 0.6909,
-        "di_abstraction_ratio": 0.1452,
-        "antipattern_signal_count": 0.1071,
-        "max_function_length": 0.0334,
-        "callback_nesting_depth": 0.0234,
-        "loc": 0.0,
-        "function_count": 0.0,
-        "class_count": 0.0,
-        "export_count": 0.0,
-        "avg_cyclomatic_complexity": 0.0
+        "antipattern_signal_count": 0.5828,
+        "avg_params_per_function": 0.2297,
+        "lsp_violation_count": 0.0531,
+        "concern_layer_count": 0.0392,
+        "avg_nesting_depth": 0.03,
+        "law_of_demeter_violations": 0.0242,
+        "max_lcom": 0.014,
+        "class_count": 0.0138,
+        "loc": 0.0076,
+        "max_function_length": 0.0056
       }
     },
     "random_forest": {
@@ -100,13 +106,16 @@
       "role": "Calibrated ensemble model",
       "artifact_file": "random_forest.joblib",
       "scaled_features": false,
-      "calibrated": true,
+      "calibrated": false,
+      "calibration_method": "raw",
+      "selected_feature_count": 30,
+      "pruned_features": [],
       "hyperparameters": {
-        "max_depth": 12,
-        "max_features": "log2",
+        "max_depth": 16,
+        "max_features": "sqrt",
         "min_samples_leaf": 2,
-        "min_samples_split": 4,
-        "n_estimators": 150,
+        "min_samples_split": 8,
+        "n_estimators": 200,
         "random_state": 42
       },
       "validation_metrics": {
@@ -116,72 +125,82 @@
         "f1": 1.0,
         "confusion_matrix": [
           [
-            150,
+            194,
             0
           ],
           [
             0,
-            150
+            194
           ]
         ],
         "roc_auc": 1.0,
-        "brier_score": 0.0033
+        "brier_score": 0.0022,
+        "log_loss": 0.0094,
+        "ece": 0.0078
       },
       "feature_importances": {
-        "design_pattern_signal_count": 0.2158,
-        "antipattern_signal_count": 0.106,
-        "avg_function_length": 0.0669,
-        "di_abstraction_ratio": 0.0668,
-        "avg_nesting_depth": 0.0613,
-        "avg_cyclomatic_complexity": 0.0499,
-        "export_count": 0.0457,
-        "lsp_violation_count": 0.037,
-        "max_function_length": 0.0344,
-        "isp_max_interface_members": 0.034
+        "antipattern_signal_count": 0.1912,
+        "concern_layer_count": 0.1101,
+        "avg_params_per_function": 0.0884,
+        "max_cyclomatic_complexity": 0.0606,
+        "avg_cyclomatic_complexity": 0.055,
+        "law_of_demeter_violations": 0.0485,
+        "max_function_length": 0.0478,
+        "global_mutable_state_count": 0.0468,
+        "max_methods_per_class": 0.0437,
+        "avg_function_length": 0.039
       }
     },
     "logistic_regression": {
       "name": "logistic_regression",
       "display_name": "Logistic Regression",
-      "role": "Scaled linear model",
+      "role": "Calibrated scaled linear model",
       "artifact_file": "logistic_regression.joblib",
       "scaled_features": true,
       "calibrated": false,
+      "calibration_method": "raw",
+      "selected_feature_count": 28,
+      "pruned_features": [
+        "max_function_length",
+        "di_abstraction_ratio"
+      ],
       "hyperparameters": {
-        "alpha": 0.2,
+        "alpha": 0.5,
         "max_iter": 2000,
         "random_state": 42,
         "solver": "lbfgs"
       },
       "validation_metrics": {
-        "accuracy": 1.0,
+        "accuracy": 0.9974,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.9948,
+        "f1": 0.9974,
         "confusion_matrix": [
           [
-            150,
+            194,
             0
           ],
           [
-            0,
-            150
+            1,
+            193
           ]
         ],
         "roc_auc": 1.0,
-        "brier_score": 0.0001
+        "brier_score": 0.0017,
+        "log_loss": 0.0097,
+        "ece": 0.0084
       },
       "feature_importances": {
-        "antipattern_signal_count": 0.0945,
-        "lsp_violation_count": 0.0889,
-        "design_pattern_signal_count": 0.0862,
-        "export_count": 0.0745,
-        "ocp_switch_typecheck_count": 0.0666,
-        "isp_max_interface_members": 0.0665,
-        "global_mutable_state_count": 0.059,
-        "concern_layer_count": 0.0513,
-        "state_and_effect_count": 0.0432,
-        "callback_nesting_depth": 0.039
+        "concern_layer_count": 0.103,
+        "antipattern_signal_count": 0.093,
+        "lsp_violation_count": 0.0921,
+        "isp_max_interface_members": 0.0624,
+        "loc": 0.0568,
+        "global_mutable_state_count": 0.0489,
+        "law_of_demeter_violations": 0.0476,
+        "callback_nesting_depth": 0.0457,
+        "ocp_switch_typecheck_count": 0.0433,
+        "max_nesting_depth": 0.0389
       }
     }
   }

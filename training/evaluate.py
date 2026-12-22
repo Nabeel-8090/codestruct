@@ -76,13 +76,15 @@ if __name__ == "__main__":
     print(f"Validation Comparison (n={report['validation_split_size']}):")
     for model_key, m in report["validation_comparison"].items():
         print(
-            f"  {model_key:20s} | acc={m['accuracy']:.4f} prec={m['precision']:.4f} "
-            f"rec={m['recall']:.4f} f1={m['f1']:.4f} cm={m['confusion_matrix']}"
+            f"  {model_key:20s} | acc={m['accuracy']:.4f} f1={m['f1']:.4f} "
+            f"ll={m.get('log_loss', 0):.4f} brier={m.get('brier_score', 0):.4f} "
+            f"ece={m.get('ece', 0):.4f} cm={m['confusion_matrix']}"
         )
     te = report["test_evaluation"]
     tm = te["metrics"]
     print(f"\nFinal Test Evaluation for Primary Model '{te['model']}' (n={te['split_size']}):")
     print(
-        f"  acc={tm['accuracy']:.4f} prec={tm['precision']:.4f} "
-        f"rec={tm['recall']:.4f} f1={tm['f1']:.4f} cm={tm['confusion_matrix']}"
+        f"  acc={tm['accuracy']:.4f} prec={tm['precision']:.4f} rec={tm['recall']:.4f} "
+        f"f1={tm['f1']:.4f} ll={tm.get('log_loss', 0):.4f} brier={tm.get('brier_score', 0):.4f} "
+        f"ece={tm.get('ece', 0):.4f} cm={tm['confusion_matrix']}"
     )

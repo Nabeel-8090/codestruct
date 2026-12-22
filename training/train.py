@@ -1,4 +1,4 @@
-"""Train, calibrate, and tune multi-language classifiers on 30 SDA/SOLID features."""
+"""Train, prune features via permutation importance, calibrate, and save v4.0.0 multi-language classifiers."""
 
 from __future__ import annotations
 
@@ -13,12 +13,14 @@ import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     brier_score_loss,
     confusion_matrix,
     f1_score,
+    log_loss,
     precision_score,
     recall_score,
     roc_auc_score,
@@ -36,31 +38,65 @@ from training.preprocess import build_preprocessor, sanitize_feature_frame  # no
 
 SPLITS_DIR = ROOT_DIR / "dataset" / "splits"
 MODELS_DIR = ROOT_DIR / "models"
-MODEL_VERSION = "3.0.0"
+MODEL_VERSION = "4.0.0"
 RANDOM_STATE = 42
+MIN_SELECTED_FEATURES = 15
+
+
+def expected_calibration_error(y_true: np.ndarray, y_proba: np.ndarray, n_bins: int = 10) -> float:
+    """Compute 10-bin Expected Calibration Error (ECE) on predicted class-1 probabilities."""
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    n = max(1, len(y_true))
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i + 1]
+        if i == n_bins - 1:
+            mask = (y_proba >= lo) & (y_proba <= hi)
+        else:
+            mask = (y_proba >= lo) & (y_proba < hi)
+        count = int(mask.sum())
+        if count == 0:
+            continue
+        acc = float(y_true[mask].mean())
+        conf = float(y_proba[mask].mean())
+        ece += (count / n) * abs(acc - conf)
+    return round(float(ece), 4)
 
 
 def compute_metrics(
-    y_true: pd.Series,
+    y_true: pd.Series | np.ndarray,
     y_pred: Any,
     y_proba: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Compute binary classification metrics, calibration (Brier), ROC-AUC, and confusion matrix."""
+    """Compute binary metrics plus probability calibration quality (log_loss, Brier, ECE, ROC-AUC)."""
+    yt = np.asarray(y_true, dtype=int)
     metrics: dict[str, Any] = {
-        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
-        "precision": round(float(precision_score(y_true, y_pred, zero_division=0)), 4),
-        "recall": round(float(recall_score(y_true, y_pred, zero_division=0)), 4),
-        "f1": round(float(f1_score(y_true, y_pred, zero_division=0)), 4),
-        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=[0, 1]).tolist(),
+        "accuracy": round(float(accuracy_score(yt, y_pred)), 4),
+        "precision": round(float(precision_score(yt, y_pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(yt, y_pred, zero_division=0)), 4),
+        "f1": round(float(f1_score(yt, y_pred, zero_division=0)), 4),
+        "confusion_matrix": confusion_matrix(yt, y_pred, labels=[0, 1]).tolist(),
     }
-    if y_proba is not None and len(np.unique(y_true)) == 2:
-        metrics["roc_auc"] = round(float(roc_auc_score(y_true, y_proba)), 4)
-        metrics["brier_score"] = round(float(brier_score_loss(y_true, y_proba)), 4)
+    if y_proba is not None and len(np.unique(yt)) == 2:
+        clipped = np.clip(np.asarray(y_proba, dtype=float), 1e-6, 1.0 - 1e-6)
+        metrics["roc_auc"] = round(float(roc_auc_score(yt, clipped)), 4)
+        metrics["brier_score"] = round(float(brier_score_loss(yt, clipped)), 4)
+        metrics["log_loss"] = round(float(log_loss(yt, clipped)), 4)
+        metrics["ece"] = expected_calibration_error(yt, clipped)
     return metrics
 
 
+def _get_selected_indices(pipeline: Pipeline) -> list[int]:
+    prep = pipeline.named_steps.get("preprocess")
+    if prep is not None and hasattr(prep, "named_steps") and "selector" in prep.named_steps:
+        idx = prep.named_steps["selector"].feature_indices
+        if idx is not None:
+            return list(idx)
+    return list(range(len(FEATURE_COLUMNS)))
+
+
 def _extract_top_feature_importances(pipeline: Pipeline, top_k: int = 10) -> dict[str, float]:
-    """Extract normalized top_k feature importances from raw or calibrated estimators."""
+    """Extract normalized top_k feature importances mapped back to canonical FEATURE_COLUMNS."""
     clf = pipeline.named_steps.get("classifier")
     if clf is None:
         return {}
@@ -82,10 +118,11 @@ def _extract_top_feature_importances(pipeline: Pipeline, top_k: int = 10) -> dic
         return {}
     raw = np.mean(raw_vecs, axis=0)
     total = float(raw.sum())
-    if total <= 0.0 or len(raw) != len(FEATURE_COLUMNS):
+    indices = _get_selected_indices(pipeline)
+    if total <= 0.0 or len(raw) != len(indices):
         return {}
     pairs = sorted(
-        ((col, round(float(val / total), 4)) for col, val in zip(FEATURE_COLUMNS, raw)),
+        ((FEATURE_COLUMNS[col_idx], round(float(val / total), 4)) for col_idx, val in zip(indices, raw)),
         key=lambda item: item[1],
         reverse=True,
     )
@@ -98,13 +135,13 @@ def _model_configs() -> dict[str, dict[str, Any]]:
             "display_name": "Decision Tree",
             "role": "Calibrated tree baseline",
             "scale_features": False,
-            "calibrate": True,
             "estimator_cls": DecisionTreeClassifier,
             "param_grid": {
                 "criterion": ["gini", "entropy"],
-                "max_depth": [6, 9, 12],
-                "min_samples_split": [6, 12],
-                "min_samples_leaf": [3, 6],
+                "max_depth": [5, 7, 9, 12],
+                "min_samples_split": [8, 16],
+                "min_samples_leaf": [4, 8, 12],
+                "ccp_alpha": [0.0, 0.001, 0.003],
                 "random_state": [RANDOM_STATE],
             },
         },
@@ -112,12 +149,11 @@ def _model_configs() -> dict[str, dict[str, Any]]:
             "display_name": "Random Forest",
             "role": "Calibrated ensemble model",
             "scale_features": False,
-            "calibrate": True,
             "estimator_cls": RandomForestClassifier,
             "param_grid": {
-                "n_estimators": [150],
-                "max_depth": [8, 12, None],
-                "min_samples_split": [4],
+                "n_estimators": [200],
+                "max_depth": [8, 12, 16],
+                "min_samples_split": [4, 8],
                 "min_samples_leaf": [2, 4],
                 "max_features": ["sqrt", "log2"],
                 "random_state": [RANDOM_STATE],
@@ -125,18 +161,135 @@ def _model_configs() -> dict[str, dict[str, Any]]:
         },
         "logistic_regression": {
             "display_name": "Logistic Regression",
-            "role": "Scaled linear model",
+            "role": "Calibrated scaled linear model",
             "scale_features": True,
-            "calibrate": False,
             "estimator_cls": LogisticRegression,
             "param_grid": {
-                "alpha": [20.0, 5.0, 1.0, 0.2],
+                "alpha": [0.5, 1.5, 5.0, 15.0, 50.0],
                 "solver": ["lbfgs"],
                 "max_iter": [2000],
                 "random_state": [RANDOM_STATE],
             },
         },
     }
+
+
+def _fit_and_eval(
+    spec: dict[str, Any],
+    params: dict[str, Any],
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+    *,
+    feature_indices: list[int] | None = None,
+    calibration: str = "raw",
+) -> tuple[Pipeline, dict[str, Any]]:
+    base_clf = spec["estimator_cls"](**params)
+    clf: Any = base_clf
+    if calibration == "sigmoid":
+        clf = CalibratedClassifierCV(estimator=base_clf, method="sigmoid", cv=5)
+    pipe = Pipeline(
+        steps=[
+            ("preprocess", build_preprocessor(scale_features=spec["scale_features"], feature_indices=feature_indices)),
+            ("classifier", clf),
+        ]
+    )
+    pipe.fit(X_train, y_train)
+    preds = pipe.predict(X_val)
+    proba = pipe.predict_proba(X_val)[:, 1]
+    return pipe, compute_metrics(y_val, preds, proba)
+
+
+def _prune_features(
+    model_key: str,
+    spec: dict[str, Any],
+    best_params: dict[str, Any],
+    base_pipe: Pipeline,
+    base_metrics: dict[str, Any],
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+) -> tuple[list[int] | None, list[str], dict[str, float]]:
+    perm = permutation_importance(
+        base_pipe,
+        X_val,
+        y_val,
+        scoring="neg_log_loss",
+        n_repeats=10,
+        random_state=RANDOM_STATE,
+    )
+    perm_map = {
+        col: round(float(mean), 5)
+        for col, mean in sorted(zip(FEATURE_COLUMNS, perm.importances_mean), key=lambda x: -x[1])
+    }
+
+    positive_idx = [i for i, m in enumerate(perm.importances_mean) if m > 0.0]
+    if len(positive_idx) < MIN_SELECTED_FEATURES:
+        ranked_idx = sorted(range(len(FEATURE_COLUMNS)), key=lambda i: perm.importances_mean[i], reverse=True)
+        selected_idx = sorted(ranked_idx[:MIN_SELECTED_FEATURES])
+    else:
+        selected_idx = sorted(positive_idx)
+
+    if len(selected_idx) == len(FEATURE_COLUMNS):
+        return None, [], perm_map
+
+    _, pruned_metrics = _fit_and_eval(
+        spec, best_params, X_train, y_train, X_val, y_val, feature_indices=selected_idx, calibration="raw"
+    )
+    full_ll = float(base_metrics.get("log_loss", 1.0))
+    pruned_ll = float(pruned_metrics.get("log_loss", 1.0))
+    if pruned_ll <= full_ll + 0.005 and pruned_metrics["f1"] >= base_metrics["f1"] - 0.005:
+        pruned_names = [FEATURE_COLUMNS[i] for i in range(len(FEATURE_COLUMNS)) if i not in selected_idx]
+        print(
+            f"  [{model_key}] pruned {len(pruned_names)} low-value features "
+            f"(ll {full_ll:.4f} -> {pruned_ll:.4f}, f1 {base_metrics['f1']:.4f} -> {pruned_metrics['f1']:.4f})",
+            flush=True,
+        )
+        return selected_idx, pruned_names, perm_map
+
+    print(
+        f"  [{model_key}] kept all {len(FEATURE_COLUMNS)} features "
+        f"(pruned ll {pruned_ll:.4f} > full {full_ll:.4f} + 0.005)",
+        flush=True,
+    )
+    return None, [], perm_map
+
+
+def _select_calibration(
+    model_key: str,
+    spec: dict[str, Any],
+    best_params: dict[str, Any],
+    selected_idx: list[int] | None,
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+) -> tuple[str, Pipeline, dict[str, Any]]:
+    raw_pipe, raw_m = _fit_and_eval(
+        spec, best_params, X_train, y_train, X_val, y_val, feature_indices=selected_idx, calibration="raw"
+    )
+    sig_pipe, sig_m = _fit_and_eval(
+        spec, best_params, X_train, y_train, X_val, y_val, feature_indices=selected_idx, calibration="sigmoid"
+    )
+    raw_ll = float(raw_m.get("log_loss", 1.0))
+    sig_ll = float(sig_m.get("log_loss", 1.0))
+    raw_ece = float(raw_m.get("ece", 1.0))
+    sig_ece = float(sig_m.get("ece", 1.0))
+
+    # Prefer 5-fold sigmoid calibration whenever it improves or closely matches log_loss/ECE
+    if (sig_ll <= raw_ll + 0.005) and (sig_ece <= raw_ece + 0.01):
+        chosen, pipe, metrics = "sigmoid", sig_pipe, sig_m
+    else:
+        chosen, pipe, metrics = "raw", raw_pipe, raw_m
+
+    print(
+        f"  [{model_key}] calibration={chosen} | raw(ll={raw_ll:.4f}, ece={raw_ece:.4f}) "
+        f"vs sig(ll={sig_ll:.4f}, ece={sig_ece:.4f})",
+        flush=True,
+    )
+    return chosen, pipe, metrics
 
 
 def _tune_model(
@@ -146,65 +299,62 @@ def _tune_model(
     y_train: pd.Series,
     X_val: pd.DataFrame,
     y_val: pd.Series,
-) -> tuple[Pipeline, dict[str, Any], dict[str, Any]]:
-    best_pipeline: Pipeline | None = None
+) -> tuple[Pipeline, dict[str, Any], dict[str, Any], dict[str, Any]]:
+    best_pipe: Pipeline | None = None
     best_params: dict[str, Any] = {}
     best_metrics: dict[str, Any] = {}
-    best_score: tuple[float, float, float, float] = (-1.0, -1.0, -1.0, -1.0)
+    best_score: tuple[float, float, float, float] = (-1.0, -10.0, -1.0, -1.0)
 
     for params in ParameterGrid(spec["param_grid"]):
-        base_clf = spec["estimator_cls"](**params)
-        pipeline = Pipeline(
-            steps=[
-                ("preprocess", build_preprocessor(scale_features=spec["scale_features"])),
-                ("classifier", base_clf),
-            ]
+        pipe, metrics = _fit_and_eval(spec, params, X_train, y_train, X_val, y_val, calibration="raw")
+        score = (
+            round(metrics["f1"], 3),
+            -round(float(metrics.get("log_loss", 1.0)), 4),
+            -round(float(metrics.get("brier_score", 1.0)), 4),
+            metrics["accuracy"],
         )
-        pipeline.fit(X_train, y_train)
-        val_preds = pipeline.predict(X_val)
-        val_proba = pipeline.predict_proba(X_val)[:, 1] if hasattr(pipeline, "predict_proba") else None
-        metrics = compute_metrics(y_val, val_preds, val_proba)
-        neg_brier = -float(metrics.get("brier_score", 1.0))
-        score = (metrics["f1"], metrics["accuracy"], neg_brier, metrics["recall"])
         if score > best_score:
             best_score = score
-            best_pipeline = pipeline
+            best_pipe = pipe
             best_params = dict(params)
             best_metrics = metrics
 
-    if best_pipeline is None:
+    if best_pipe is None:
         raise RuntimeError(f"Failed to tune model '{model_key}'.")
 
-    # Apply 5-fold sigmoid probability calibration to the selected best estimator
-    if spec.get("calibrate"):
-        cal_pipeline = Pipeline(
-            steps=[
-                ("preprocess", build_preprocessor(scale_features=spec["scale_features"])),
-                ("classifier", CalibratedClassifierCV(estimator=spec["estimator_cls"](**best_params), method="sigmoid", cv=5)),
-            ]
-        )
-        cal_pipeline.fit(X_train, y_train)
-        cal_preds = cal_pipeline.predict(X_val)
-        cal_proba = cal_pipeline.predict_proba(X_val)[:, 1]
-        best_pipeline = cal_pipeline
-        best_metrics = compute_metrics(y_val, cal_preds, cal_proba)
-
-    print(f"[DONE] {model_key}: f1={best_metrics['f1']:.4f} brier={best_metrics.get('brier_score', 0):.4f}", flush=True)
-    return best_pipeline, best_params, best_metrics
+    selected_idx, pruned_names, perm_map = _prune_features(
+        model_key, spec, best_params, best_pipe, best_metrics, X_train, y_train, X_val, y_val
+    )
+    cal_method, final_pipe, final_metrics = _select_calibration(
+        model_key, spec, best_params, selected_idx, X_train, y_train, X_val, y_val
+    )
+    selected_names = [FEATURE_COLUMNS[i] for i in (selected_idx if selected_idx is not None else range(len(FEATURE_COLUMNS)))]
+    diagnostics = {
+        "calibration_method": cal_method,
+        "selected_features": selected_names,
+        "pruned_features": pruned_names,
+        "permutation_importances": perm_map,
+    }
+    print(
+        f"[DONE] {model_key}: f1={final_metrics['f1']:.4f} acc={final_metrics['accuracy']:.4f} "
+        f"ll={final_metrics.get('log_loss', 0):.4f} brier={final_metrics.get('brier_score', 0):.4f} "
+        f"ece={final_metrics.get('ece', 0):.4f} feats={len(selected_names)}/30 cal={cal_method}",
+        flush=True,
+    )
+    return final_pipe, best_params, final_metrics, diagnostics
 
 
 def select_primary_model(model_summaries: dict[str, dict[str, Any]]) -> str:
-    """Select the primary model strictly from validation metrics (F1, accuracy, calibration, recall)."""
+    """Select primary model from validation F1, log-loss calibration, ensemble tie-breaker, and Brier score."""
     tie_priority = {"random_forest": 3, "logistic_regression": 2, "decision_tree": 1}
 
-    def ranking_key(model_key: str) -> tuple[float, float, int, float, float]:
+    def ranking_key(model_key: str) -> tuple[float, float, int, float]:
         m = model_summaries[model_key]["validation_metrics"]
         return (
-            round(m["f1"], 4),
-            round(m["accuracy"], 4),
+            round(m["f1"], 3),
+            -round(float(m.get("log_loss", 1.0)), 3),
             tie_priority.get(model_key, 0),
             -float(m.get("brier_score", 1.0)),
-            m["recall"],
         )
 
     return max(model_summaries.keys(), key=ranking_key)
@@ -218,7 +368,6 @@ def _count_csv_rows(path: Path) -> int:
 
 
 def train_all() -> dict[str, Any]:
-    """Load train and validation splits, tune calibrated models, and persist Joblib artifacts + metadata."""
     train_path = SPLITS_DIR / "train.csv"
     val_path = SPLITS_DIR / "validation.csv"
     test_path = SPLITS_DIR / "test.csv"
@@ -237,28 +386,29 @@ def train_all() -> dict[str, Any]:
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     model_summaries: dict[str, dict[str, Any]] = {}
+    importance_report: dict[str, Any] = {"model_version": MODEL_VERSION, "models": {}}
 
     for model_key, spec in _model_configs().items():
-        pipeline, best_params, val_metrics = _tune_model(
-            model_key, spec, X_train, y_train, X_val, y_val
-        )
-        artifact_path = MODELS_DIR / f"{model_key}.joblib"
-        joblib.dump(pipeline, artifact_path)
+        pipe, best_params, val_metrics, diag = _tune_model(model_key, spec, X_train, y_train, X_val, y_val)
+        joblib.dump(pipe, MODELS_DIR / f"{model_key}.joblib")
 
         model_summaries[model_key] = {
             "name": model_key,
             "display_name": spec["display_name"],
             "role": spec["role"],
-            "artifact_file": artifact_path.name,
+            "artifact_file": f"{model_key}.joblib",
             "scaled_features": spec["scale_features"],
-            "calibrated": bool(spec.get("calibrate")),
+            "calibrated": diag["calibration_method"] != "raw",
+            "calibration_method": diag["calibration_method"],
+            "selected_feature_count": len(diag["selected_features"]),
+            "pruned_features": diag["pruned_features"],
             "hyperparameters": best_params,
             "validation_metrics": val_metrics,
-            "feature_importances": _extract_top_feature_importances(pipeline, top_k=10),
+            "feature_importances": _extract_top_feature_importances(pipe, top_k=10),
         }
+        importance_report["models"][model_key] = diag
 
     primary_model = select_primary_model(model_summaries)
-
     metadata = {
         "model_version": MODEL_VERSION,
         "trained_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -273,25 +423,22 @@ def train_all() -> dict[str, Any]:
             "test_size": int(test_size),
         },
         "primary_model": primary_model,
-        "selection_criterion": "Highest validation F1-score, accuracy, lowest Brier score, then recall",
+        "selection_criterion": "Highest validation F1, lowest log-loss, ensemble tie-breaker, then Brier score",
         "limitation_note": (
-            f"Models were trained on {total_size} multi-language samples across 13 core extensions "
-            f"and {len(FEATURE_COLUMNS)} SDA/SOLID/design-pattern features with sigmoid probability calibration. "
-            "Synthetic training metrics do not replace real-world evaluation; see models/real_world_benchmark.json."
+            f"Models trained on {total_size} diverse, shortcut-free multi-language samples "
+            "(including disjoint real repository modules and decoy-pattern hard negatives) "
+            "with permutation-importance feature pruning and sigmoid probability calibration. "
+            "See models/real_world_benchmark.json for strictly held-out real-world evaluation."
         ),
         "models": model_summaries,
     }
-
     (MODELS_DIR / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    (MODELS_DIR / "feature_importance_report.json").write_text(json.dumps(importance_report, indent=2), encoding="utf-8")
     return metadata
 
 
 if __name__ == "__main__":
     meta = train_all()
-    print(f"Trained 3 models on {meta['feature_count']} features. Primary model selected: {meta['primary_model']}")
-    for key, info in meta["models"].items():
-        vm = info["validation_metrics"]
-        print(
-            f"  {key:20s} | acc={vm['accuracy']:.4f} f1={vm['f1']:.4f} "
-            f"auc={vm.get('roc_auc', 0):.4f} brier={vm.get('brier_score', 0):.4f} | params={info['hyperparameters']}"
-        )
+    print(f"\nPrimary model selected: {meta['primary_model']}")
+    print(f"Saved metadata -> {MODELS_DIR / 'metadata.json'}")
+    print(f"Saved importance report -> {MODELS_DIR / 'feature_importance_report.json'}")

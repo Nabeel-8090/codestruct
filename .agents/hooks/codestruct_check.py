@@ -22,10 +22,14 @@ SKIP_EXTENSIONS = {
     ".css", ".scss", ".sass", ".less", ".html", ".htm",
 }
 SKIP_COMPOUND_SUFFIXES = (".min.js", ".min.css", ".d.ts")
+SKIP_DIR_NAMES = {
+    "node_modules", "dist", "build", ".git", "__pycache__",
+    "vendor", ".next", "target", ".venv", "venv",
+}
 MAX_FILE_BYTES = 512 * 1024
 DEFAULT_API_URL = "https://codestruct-np2e.onrender.com/api/analyze"
 DEFAULT_FLAG_THRESHOLD = 0.60
-REQUEST_TIMEOUT_SECONDS = 15
+REQUEST_TIMEOUT_SECONDS = 12
 PATH_ARG_KEYS = ("Path", "path", "file_path", "TargetFile")
 
 
@@ -46,6 +50,8 @@ def _fail_open() -> int:
 
 
 def _should_analyze_path(path: Path) -> bool:
+    if any(part in SKIP_DIR_NAMES for part in path.parts):
+        return False
     name_lower = path.name.lower()
     if any(name_lower.endswith(suf) for suf in SKIP_COMPOUND_SUFFIXES):
         return False
@@ -181,7 +187,7 @@ def main() -> int:
         file_size = file_path.stat().st_size
         if file_size == 0 or file_size > MAX_FILE_BYTES:
             return _fail_open()
-        source = file_path.read_text(encoding="utf-8")
+        source = file_path.read_text(encoding="utf-8", errors="replace")
     except Exception:
         return _fail_open()
 
@@ -202,13 +208,20 @@ def main() -> int:
         method="POST",
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
-            if resp.status != 200:
-                return _fail_open()
-            result = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
-        return _fail_open()
+    result = None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
+                if resp.status != 200:
+                    return _fail_open()
+                result = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code in (502, 503, 504) and attempt == 0:
+                continue
+            return _fail_open()
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+            return _fail_open()
 
     # Silent-when-accurate: emit alert ONLY when probability meets/exceeds configured threshold.
     if isinstance(result, dict) and _is_flagged(result, threshold):

@@ -1,6 +1,22 @@
 import type { AnalyzeResponse, HealthResponse, ModelsResponse } from "../types/api";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
+const REQUEST_TIMEOUT_MS = 30000;
+
+async function fetchWithTimeout(url: string, options: RequestInit = {}): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error("Request timed out while waiting for the analysis API. Please try again.");
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 async function parseErrorMessage(response: Response): Promise<string> {
   try {
@@ -15,7 +31,7 @@ async function parseErrorMessage(response: Response): Promise<string> {
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
-  const res = await fetch(`${API_BASE}/api/health`);
+  const res = await fetchWithTimeout(`${API_BASE}/api/health`);
   if (!res.ok) {
     throw new Error(await parseErrorMessage(res));
   }
@@ -23,7 +39,7 @@ export async function fetchHealth(): Promise<HealthResponse> {
 }
 
 export async function fetchModels(): Promise<ModelsResponse> {
-  const res = await fetch(`${API_BASE}/api/models`);
+  const res = await fetchWithTimeout(`${API_BASE}/api/models`);
   if (!res.ok) {
     throw new Error(await parseErrorMessage(res));
   }
@@ -39,7 +55,7 @@ export async function analyzePastedCode(
   if (typeof flagThreshold === "number") {
     payload.flag_threshold = flagThreshold;
   }
-  const res = await fetch(`${API_BASE}/api/analyze`, {
+  const res = await fetchWithTimeout(`${API_BASE}/api/analyze`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -62,7 +78,7 @@ export async function analyzeUploadedFile(
     formData.append("flag_threshold", flagThreshold.toFixed(2));
   }
 
-  const res = await fetch(`${API_BASE}/api/analyze`, {
+  const res = await fetchWithTimeout(`${API_BASE}/api/analyze`, {
     method: "POST",
     body: formData,
   });

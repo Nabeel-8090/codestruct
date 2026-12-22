@@ -86,3 +86,4 @@ class HealthResponse(BaseModel):
     models_loaded: int
     available_models: list[str]
     primary_model: str | None
+    model_version: str | None = None

@@ -150,13 +150,13 @@ def test_unstructured_code_returns_flag_and_prompt(client: TestClient, rel_path:
 
 
 def test_flag_threshold_controls_flagging_behavior(client: TestClient) -> None:
-    demo_path = ROOT_DIR / "testing" / "UnstructuredDemo.ts"
+    demo_path = ROOT_DIR / "testing" / "CreativeDashboard.tsx"
     demo_code = demo_path.read_text(encoding="utf-8")
 
-    # At default 0.60 threshold, borderline ~0.507 UnstructuredDemo.ts stays unflagged
+    # At default 0.60 threshold, borderline ~0.578 CreativeDashboard.tsx stays unflagged
     res_default = client.post(
         "/api/analyze",
-        json={"code": demo_code, "filename": "UnstructuredDemo.ts", "model": "random_forest"},
+        json={"code": demo_code, "filename": "CreativeDashboard.tsx", "model": "random_forest"},
     )
     assert res_default.status_code == 200
     body_default = res_default.json()
@@ -166,19 +166,19 @@ def test_flag_threshold_controls_flagging_behavior(client: TestClient) -> None:
     assert body_default["issues"] == []
     assert body_default["restructure_prompt"] is None
 
-    # At strict 0.45 threshold, the same file gets flagged
+    # At strict 0.50 threshold, the same file gets flagged
     res_strict = client.post(
         "/api/analyze",
         json={
             "code": demo_code,
-            "filename": "UnstructuredDemo.ts",
+            "filename": "CreativeDashboard.tsx",
             "model": "random_forest",
-            "flag_threshold": 0.45,
+            "flag_threshold": 0.50,
         },
     )
     assert res_strict.status_code == 200
     body_strict = res_strict.json()
-    assert body_strict["flag_threshold"] == 0.45
+    assert body_strict["flag_threshold"] == 0.50
     assert body_strict["prediction"] == 0
     assert body_strict["flagged"] is True
     assert len(body_strict["issues"]) >= 1
@@ -187,19 +187,27 @@ def test_flag_threshold_controls_flagging_behavior(client: TestClient) -> None:
     for bad in (0.01, 1.5):
         res_bad = client.post(
             "/api/analyze",
-            json={"code": demo_code, "filename": "UnstructuredDemo.ts", "flag_threshold": bad},
+            json={"code": demo_code, "filename": "CreativeDashboard.tsx", "flag_threshold": bad},
         )
         assert res_bad.status_code == 422
 
-    # Multipart upload also respects flag_threshold
+    # Multipart upload also respects flag_threshold and rejects NaN/Inf
     res_form = client.post(
         "/api/analyze",
-        files={"file": ("UnstructuredDemo.ts", demo_code.encode("utf-8"), "text/plain")},
+        files={"file": ("CreativeDashboard.tsx", demo_code.encode("utf-8"), "text/plain")},
         data={"model": "random_forest", "flag_threshold": "0.95"},
     )
     assert res_form.status_code == 200
     assert res_form.json()["flagged"] is False
     assert res_form.json()["flag_threshold"] == 0.95
+
+    for bad_str in ("nan", "inf", "-inf"):
+        res_nan = client.post(
+            "/api/analyze",
+            files={"file": ("CreativeDashboard.tsx", demo_code.encode("utf-8"), "text/plain")},
+            data={"model": "random_forest", "flag_threshold": bad_str},
+        )
+        assert res_nan.status_code == 422
 
 
 def test_ide_hook_supports_all_code_languages_and_skips_non_code() -> None:
@@ -208,11 +216,31 @@ def test_ide_hook_supports_all_code_languages_and_skips_non_code() -> None:
         assert hook._should_analyze_path(Path(code_file)) is True
     for non_code in ("logo.png", "data.csv", "config.json", "notes.md", "styles.css", "bundle.min.js", "types.d.ts"):
         assert hook._should_analyze_path(Path(non_code)) is False
+    for vendor_path in ("node_modules/pkg/index.js", "frontend/dist/app.js", "backend/__pycache__/x.py"):
+        assert hook._should_analyze_path(Path(vendor_path)) is False
 
     assert hook._is_flagged({"classification": "Structured", "flagged": False}, 0.60) is False
     assert hook._is_flagged({"classification": "Unstructured", "flagged": True}, 0.60) is True
     assert hook._is_flagged({"probabilities": {"unstructured": 0.55}}, 0.60) is False
     assert hook._is_flagged({"probabilities": {"unstructured": 0.55}}, 0.50) is True
+
+
+def test_production_headers_version_and_cache(client: TestClient) -> None:
+    h = client.get("/api/health")
+    assert h.status_code == 200
+    assert h.headers.get("X-Content-Type-Options") == "nosniff"
+    assert h.headers.get("X-Frame-Options") == "DENY"
+    assert h.headers.get("Referrer-Policy") == "no-referrer"
+    assert "X-Response-Time-Ms" in h.headers
+    assert h.json().get("model_version") == "4.0.0"
+
+    sample = "def greet(name: str) -> str:\n    return f'hi {name}'\n"
+    r1 = client.post("/api/analyze", json={"code": sample, "filename": "a.py"})
+    r2 = client.post("/api/analyze", json={"code": sample, "filename": "b.py"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r1.json()["filename"] == "a.py"
+    assert r2.json()["filename"] == "b.py"
+    assert r1.json()["probabilities"] == r2.json()["probabilities"]
 
 
 def test_error_cases(client: TestClient) -> None:

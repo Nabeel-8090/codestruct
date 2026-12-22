@@ -1,25 +1,27 @@
 {
-  "model_version": "3.0.0",
+  "model_version": "4.0.0",
   "primary_model": "random_forest",
-  "validation_split_size": 300,
+  "validation_split_size": 388,
   "validation_comparison": {
     "decision_tree": {
-      "accuracy": 1.0,
+      "accuracy": 0.9974,
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "recall": 0.9948,
+      "f1": 0.9974,
       "confusion_matrix": [
         [
-          150,
+          194,
           0
         ],
         [
-          0,
-          150
+          1,
+          193
         ]
       ],
       "roc_auc": 1.0,
-      "brier_score": 0.0
+      "brier_score": 0.0008,
+      "log_loss": 0.0063,
+      "ece": 0.0056
     },
     "random_forest": {
       "accuracy": 1.0,
@@ -28,57 +30,63 @@
       "f1": 1.0,
       "confusion_matrix": [
         [
-          150,
+          194,
           0
         ],
         [
           0,
-          150
+          194
         ]
       ],
       "roc_auc": 1.0,
-      "brier_score": 0.0033
+      "brier_score": 0.0022,
+      "log_loss": 0.0094,
+      "ece": 0.0078
     },
     "logistic_regression": {
-      "accuracy": 1.0,
+      "accuracy": 0.9974,
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "recall": 0.9948,
+      "f1": 0.9974,
       "confusion_matrix": [
         [
-          150,
+          194,
           0
         ],
         [
-          0,
-          150
+          1,
+          193
         ]
       ],
       "roc_auc": 1.0,
-      "brier_score": 0.0001
+      "brier_score": 0.0017,
+      "log_loss": 0.0097,
+      "ece": 0.0084
     }
   },
   "test_evaluation": {
     "model": "random_forest",
-    "split_size": 300,
+    "split_size": 389,
     "metrics": {
-      "accuracy": 1.0,
+      "accuracy": 0.9974,
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "recall": 0.9948,
+      "f1": 0.9974,
       "confusion_matrix": [
         [
-          150,
+          195,
           0
         ],
         [
-          0,
-          150
+          1,
+          193
         ]
       ],
       "roc_auc": 1.0,
-      "brier_score": 0.0037
+      "brier_score": 0.0021,
+      "log_loss": 0.0091,
+      "ece": 0.0076
     }
   },
-  "limitation_note": "Models were trained on 2000 multi-language samples across 13 core extensions and 30 SDA/SOLID/design-pattern features with sigmoid probability calibration. Synthetic training metrics do not replace real-world evaluation; see models/real_world_benchmark.json."
+  "limitation_note": "Models trained on 2588 diverse, shortcut-free multi-language samples (including disjoint real repository modules and decoy-pattern hard negatives) with permutation-importance feature pruning and sigmoid probability calibration. See models/real_world_benchmark.json for strictly held-out real-world evaluation."
 }
