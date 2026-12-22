@@ -21,7 +21,7 @@ const RAW_NODES: Node3D[] = [
   { x: -0.62, y: -0.22, z: 1.05, label: "RF", accent: true, radius: 9 },
   { x: 0.68, y: -0.18, z: 0.96, label: "DT", radius: 7.5 },
   { x: 0.05, y: 0.78, z: 0.92, label: "LR", radius: 7.5 },
-  { x: -0.1, y: -0.78, z: -1.02, label: "F1", radius: 6.5 },
+  { x: -0.1, y: -0.78, z: -1.02, label: "SRP", radius: 6.5 },
 ];
 
 const EDGES: Array<[number, number]> = [

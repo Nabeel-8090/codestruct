@@ -45,7 +45,7 @@ export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
           </div>
           <div className="verdict-score">
             <span className="verdict-pct">{dominantPct.toFixed(1)}%</span>
-            <span className="verdict-sub">Class {result.prediction} · {result.model_display_name}</span>
+            <span className="verdict-sub">{result.model_display_name}</span>
           </div>
         </div>
 
@@ -87,7 +87,6 @@ export function ResultsDashboard({ result, onReset }: ResultsDashboardProps) {
           </div>
         </div>
 
-        <p className="disclaimer-note">{result.probability_note}</p>
       </section>
 
       {isFlagged && <IssuesPanel issues={result.issues} />}

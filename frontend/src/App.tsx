@@ -12,9 +12,8 @@ import {
   analyzePastedCode,
   analyzeUploadedFile,
   fetchHealth,
-  fetchModels,
 } from "./services/api";
-import type { AnalyzeResponse, HealthResponse, ModelInfo } from "./types/api";
+import type { AnalyzeResponse, HealthResponse } from "./types/api";
 import {
   PAGE_META,
   pathToPage,
@@ -48,7 +47,6 @@ export function App() {
   );
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
-  const [models, setModels] = useState<ModelInfo[]>([]);
 
   const [mode, setMode] = useState<InputMode>("paste");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -88,14 +86,10 @@ export function App() {
 
     async function loadServerState() {
       try {
-        const [healthData, modelsData] = await Promise.all([
-          fetchHealth(),
-          fetchModels(),
-        ]);
+        const healthData = await fetchHealth();
         if (!active) return;
         setHealth(healthData);
         setHealthError(healthData.status !== "ok");
-        setModels(modelsData.models);
       } catch {
         if (!active) return;
         setHealthError(true);
@@ -117,14 +111,6 @@ export function App() {
       window.history.pushState(null, "", targetPath);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleQuickLaunch = (snippet: string, targetPage: PageId) => {
-    if (snippet.trim()) {
-      setMode("paste");
-      setPastedCode(snippet);
-    }
-    navigateTo(targetPage);
   };
 
   const runForModel = async (model: ModelKey): Promise<AnalyzeResponse> => {
@@ -200,10 +186,6 @@ export function App() {
     activePage === "home" || activePage === "compare" || activePage === "ide_connect"
       ? null
       : resultsByModel[activePage] ?? null;
-  const activeModelInfo =
-    activePage === "home" || activePage === "compare" || activePage === "ide_connect"
-      ? null
-      : models.find((m) => m.name === activePage) ?? null;
 
   return (
     <div className="app-shell">
@@ -217,13 +199,10 @@ export function App() {
       <div className="app-main">
         {activePage === "home" ? (
           <HomePage
-            models={models}
             health={health}
             healthError={healthError}
-            initialSnippet={pastedCode}
             flagThreshold={flagThreshold}
             onFlagThresholdChange={handleFlagThresholdChange}
-            onQuickLaunch={handleQuickLaunch}
             onNavigate={navigateTo}
           />
         ) : activePage === "ide_connect" ? (
@@ -241,7 +220,6 @@ export function App() {
               onNavigate={navigateTo}
               health={health}
               healthError={healthError}
-              models={models}
             />
 
             <main className="workspace">
@@ -327,7 +305,7 @@ export function App() {
                         </div>
                       </div>
                     ) : (
-                      <ModelIdleCard activePage={activePage} modelInfo={activeModelInfo} />
+                      <ModelIdleCard activePage={activePage} />
                     )}
                   </aside>
                 </div>

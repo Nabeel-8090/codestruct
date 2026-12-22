@@ -230,8 +230,7 @@ export function CodeInputPanel({
 
       <div className="run-dock">
         <div className="dock-pipeline">
-          <span className="dock-label">Pipeline</span>
-          <span className="dock-note">{pageMeta.preprocessingNote}</span>
+          <span className="dock-note">All languages supported</span>
         </div>
 
         <button

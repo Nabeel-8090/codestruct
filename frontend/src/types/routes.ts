@@ -40,7 +40,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "Ensemble Model",
     headline: "Random Forest",
     description:
-      "Bagging tree ensemble capturing non-linear interactions across 30 coupling, cohesion, SOLID, SoC, and design-pattern metrics.",
+      "Primary ensemble model for evaluating code structure across 30 architectural metrics.",
     ctaLabel: "Analyze with Random Forest",
     preprocessingNote: "SimpleImputer (median) · Unscaled tree features",
   },
@@ -51,7 +51,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "Tree Baseline",
     headline: "Decision Tree",
     description:
-      "Depth-regularized decision tree offering an interpretable single-tree boundary across all 30 SDA & SOLID metrics.",
+      "Single-tree classifier for inspecting structural boundaries.",
     ctaLabel: "Analyze with Decision Tree",
     preprocessingNote: "SimpleImputer (median) · Unscaled tree features",
   },
@@ -62,7 +62,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "Scaled Linear",
     headline: "Logistic Regression",
     description:
-      "L2-regularized linear classifier with fitted StandardScaler preprocessing, weighting normalized metric magnitudes.",
+      "Linear classifier scoring normalized architectural metrics.",
     ctaLabel: "Analyze with Logistic Regression",
     preprocessingNote: "SimpleImputer (median) + StandardScaler (fit on train)",
   },
@@ -73,7 +73,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     badge: "3-Model Benchmark",
     headline: "Compare All Models",
     description:
-      "Run your code once across Random Forest, Decision Tree, and Logistic Regression simultaneously to inspect consensus and divergence.",
+      "Run all three models side by side on the same code.",
     ctaLabel: "Compare All 3 Models",
     preprocessingNote: "Runs all 3 pipelines in parallel on shared 30 features",
   },

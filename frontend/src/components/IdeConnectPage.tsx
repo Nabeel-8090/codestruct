@@ -49,6 +49,7 @@ export function IdeConnectPage({
         <IdeSetupCard
           flagThreshold={flagThreshold}
           onFlagThresholdChange={onFlagThresholdChange}
+          defaultShowCode={true}
         />
 
         <div className="ide-simple-footer">

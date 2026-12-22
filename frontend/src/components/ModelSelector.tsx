@@ -50,7 +50,6 @@ export function ModelSelector({
       <div className="pill-group" role="radiogroup" aria-labelledby="model-selector-label">
         {items.map((item) => {
           const isSelected = selectedModel === item.name;
-          const f1 = item.validation_metrics?.f1;
           return (
             <button
               key={item.name}
@@ -63,9 +62,6 @@ export function ModelSelector({
               title={`${item.role}${item.is_primary ? " (Primary)" : ""}`}
             >
               {item.display_name}
-              {typeof f1 === "number" && (
-                <span className="model-metric-tag">F1 {(f1 * 100).toFixed(0)}%</span>
-              )}
             </button>
           );
         })}

@@ -16,20 +16,20 @@ import { ThresholdControl } from "./ThresholdControl";
 interface IdeSetupCardProps {
   flagThreshold: number;
   onFlagThresholdChange: (next: number) => void;
-  showLocalDrawerToggle?: boolean;
+  defaultShowCode?: boolean;
 }
 
-type SetupMode = "auto" | "manual";
+type CodeTab = "prompt" | "manual";
 
 export function IdeSetupCard({
   flagThreshold,
   onFlagThresholdChange,
-  showLocalDrawerToggle = true,
+  defaultShowCode = false,
 }: IdeSetupCardProps) {
   const [selectedIde, setSelectedIde] = useState<IdeKey>("antigravity");
-  const [setupMode, setSetupMode] = useState<SetupMode>("auto");
+  const [showCode, setShowCode] = useState(defaultShowCode);
+  const [codeTab, setCodeTab] = useState<CodeTab>("prompt");
   const [endpointMode, setEndpointMode] = useState<EndpointMode>("hosted");
-  const [showLocalCmds, setShowLocalCmds] = useState(false);
   const [promptCopied, setPromptCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -55,8 +55,8 @@ export function IdeSetupCard({
   };
 
   return (
-    <section className="ide-simple-card" aria-label="IDE copy-paste setup and sensitivity">
-      <div className="ide-card-toolbar">
+    <section className="ide-simple-card" aria-label="Connect IDE and set flag threshold">
+      <div className="ide-card-top-center">
         <div className="pill-group" role="tablist" aria-label="Supported IDEs">
           {IDE_LIST.map((ide) => (
             <button
@@ -71,120 +71,108 @@ export function IdeSetupCard({
             </button>
           ))}
         </div>
-
-        <div className="ide-toolbar-right">
-          <div className="pill-group" role="group" aria-label="Setup method">
-            <button
-              type="button"
-              className={`pill-btn ${setupMode === "auto" ? "active" : ""}`}
-              onClick={() => setSetupMode("auto")}
-            >
-              Auto Prompt
-            </button>
-            <button
-              type="button"
-              className={`pill-btn ${setupMode === "manual" ? "active" : ""}`}
-              onClick={() => setSetupMode("manual")}
-            >
-              Manual Code
-            </button>
-          </div>
-          <div className="pill-group" role="group" aria-label="API endpoint">
-            <button
-              type="button"
-              className={`pill-btn ${endpointMode === "hosted" ? "active" : ""}`}
-              onClick={() => setEndpointMode("hosted")}
-            >
-              Hosted
-            </button>
-            <button
-              type="button"
-              className={`pill-btn ${endpointMode === "local" ? "active" : ""}`}
-              onClick={() => setEndpointMode("local")}
-            >
-              Local
-            </button>
-          </div>
-        </div>
       </div>
 
-      <ThresholdControl value={flagThreshold} onChange={onFlagThresholdChange} />
+      <ThresholdControl value={flagThreshold} onChange={onFlagThresholdChange} compact />
 
-      {setupMode === "auto" ? (
-        <div className="ide-auto-panel ide-auto-expanded">
-          <div className="ide-cta-row">
-            <p className="ide-simple-copy">
-              Paste this prompt into <strong>{selectedMeta.name}</strong> to install{" "}
-              <code>{selectedMeta.configPath}</code> and <code>{selectedMeta.scriptPath}</code>{" "}
-              with a <strong>{thresholdPct}%</strong> flag threshold.
-              {endpointMode === "local" && (
-                <>
-                  {" "}
-                  Targets <code>{LOCAL_API_URL}</code>.
-                </>
-              )}
-            </p>
-            <button
-              type="button"
-              className={`btn-primary ide-copy-cta ${promptCopied ? "copied" : ""}`}
-              onClick={() => void handleCopyPrompt()}
-              aria-live="polite"
-            >
-              {promptCopied
-                ? `✓ Copied for ${selectedMeta.name}`
-                : `Copy ${selectedMeta.name} Setup Prompt`}
-            </button>
+      <button
+        type="button"
+        className={`btn-primary ide-copy-cta ${promptCopied ? "copied" : ""}`}
+        onClick={() => void handleCopyPrompt()}
+        aria-live="polite"
+      >
+        {promptCopied
+          ? `✓ Copied — paste into ${selectedMeta.name}`
+          : `Copy ${selectedMeta.name} Setup`}
+      </button>
+
+      <p className="ide-one-line-hint">
+        Paste in {selectedMeta.name} chat to install the hook at {thresholdPct}% sensitivity.
+        {endpointMode === "local" ? ` Targets ${LOCAL_API_URL}.` : ""}
+      </p>
+
+      <div className="ide-card-foot-bar">
+        <button
+          type="button"
+          className="ide-ghost-toggle"
+          onClick={() => setShowCode((prev) => !prev)}
+        >
+          {showCode ? "Hide code ▴" : "View code & manual setup ▾"}
+        </button>
+
+        <button
+          type="button"
+          className="ide-ghost-toggle"
+          onClick={() => setEndpointMode((prev) => (prev === "hosted" ? "local" : "hosted"))}
+          title="Switch between hosted Render API and local FastAPI server"
+        >
+          {endpointMode === "hosted" ? "Endpoint: Hosted ▾" : "Endpoint: Local (:8000) ▾"}
+        </button>
+      </div>
+
+      {showCode && (
+        <div className="ide-code-drawer">
+          <div className="ide-card-top-center">
+            <div className="pill-group" role="tablist" aria-label="Code view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeTab === "prompt"}
+                className={`pill-btn ${codeTab === "prompt" ? "active" : ""}`}
+                onClick={() => setCodeTab("prompt")}
+              >
+                Setup Prompt
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeTab === "manual"}
+                className={`pill-btn ${codeTab === "manual" ? "active" : ""}`}
+                onClick={() => setCodeTab("manual")}
+              >
+                Manual Files
+              </button>
+            </div>
           </div>
 
-          <CopyCodeBlock
-            title={`${selectedMeta.name} Agent Setup Prompt`}
-            badge={`Threshold ${thresholdPct}% · All Languages`}
-            copyLabel="Copy Prompt"
-            code={agentPrompt}
-            maxHeight={260}
-          />
-
-          {selectedMeta.id === "codex" && (
-            <p className="ide-meta-note">Run /hooks once inside Codex to trust the project hook.</p>
+          {codeTab === "prompt" ? (
+            <>
+              <CopyCodeBlock
+                title={`${selectedMeta.name} Setup Prompt`}
+                badge={`${thresholdPct}% threshold`}
+                copyLabel="Copy"
+                code={agentPrompt}
+                maxHeight={240}
+              />
+              {selectedMeta.id === "codex" && (
+                <p className="ide-meta-note">Run /hooks once inside Codex to trust the project hook.</p>
+              )}
+            </>
+          ) : (
+            <div className="ide-manual-panel">
+              <CopyCodeBlock
+                title={`1. ${selectedMeta.configPath}`}
+                copyLabel="Copy JSON"
+                code={selectedMeta.hookConfigJson}
+              />
+              <CopyCodeBlock
+                title={`2. ${selectedMeta.scriptPath}`}
+                badge={`DEFAULT_FLAG_THRESHOLD = ${flagThreshold.toFixed(2)}`}
+                copyLabel="Copy Script"
+                code={hookScript}
+                maxHeight={240}
+              />
+              <p className="ide-meta-note">{selectedMeta.activationNote}</p>
+            </div>
           )}
-        </div>
-      ) : (
-        <div className="ide-manual-panel">
-          <CopyCodeBlock
-            title={`1. ${selectedMeta.configPath}`}
-            copyLabel="Copy JSON"
-            code={selectedMeta.hookConfigJson}
-          />
-          <CopyCodeBlock
-            title={`2. ${selectedMeta.scriptPath}`}
-            badge={`DEFAULT_FLAG_THRESHOLD = ${flagThreshold.toFixed(2)}`}
-            copyLabel="Copy Script"
-            code={hookScript}
-            maxHeight={240}
-          />
-          <p className="ide-meta-note">{selectedMeta.activationNote}</p>
-        </div>
-      )}
 
-      {showLocalDrawerToggle && (
-        <div className="ide-card-foot">
-          <button
-            type="button"
-            className="ide-ghost-toggle"
-            onClick={() => setShowLocalCmds((prev) => !prev)}
-          >
-            {showLocalCmds ? "Hide local server commands ▴" : "Run backend locally & env vars ▾"}
-          </button>
-        </div>
-      )}
-
-      {showLocalDrawerToggle && showLocalCmds && (
-        <div className="ide-local-drawer">
-          <CopyCodeBlock
-            title="Run FastAPI locally + optional env overrides"
-            copyLabel="Copy"
-            code={`${buildLocalServerSnippet()}\n\n${buildEnvOverrideSnippet(flagThreshold)}`}
-          />
+          {endpointMode === "local" && (
+            <CopyCodeBlock
+              title="Run backend locally"
+              copyLabel="Copy"
+              code={`${buildLocalServerSnippet()}\n\n${buildEnvOverrideSnippet(flagThreshold)}`}
+            />
+          )}
         </div>
       )}
     </section>

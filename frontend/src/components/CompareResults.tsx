@@ -35,7 +35,6 @@ export function CompareResults({ results, onReset }: CompareResultsProps) {
               ? `3 / 3 Models Agree — ${majorityLabel}`
               : `Split Verdict — ${structuredVotes} Structured · ${unstructuredVotes} Unstructured`}
           </h2>
-          <p className="consensus-sub">{first.probability_note}</p>
         </div>
 
         <button type="button" className="verdict-reset" onClick={onReset}>
